@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+        env:
+          # The Electron binary is not needed for type-checking or tests
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+
+      - name: Type-check
+        # src/config.ts imports office.config.json, which is gitignored
+        run: |
+          cp office.config.example.json office.config.json
+          npx tsc --noEmit -p .
+
+      - name: Install Claude Code
+        # The npm package installs the same native binary as the standalone
+        # installer. `claude plugin validate` only reads files, so no login
+        # or network access is needed once it is installed.
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate plugin manifests
+        # The repository root is the agent-office plugin and its own
+        # marketplace (.claude-plugin/). --strict fails on warnings too, so an
+        # unknown field or a missing description stops here, not on install.
+        run: claude plugin validate . --strict
+        env:
+          DISABLE_AUTOUPDATER: 1
+
+      - name: Test
+        # tests/plugin.test.ts runs `claude plugin validate` again from vitest
+        # now that the CLI is on PATH (it skips with a note when it is not)
+        run: npm test
+
+      - name: Build
+        run: npx vite build
+
+      - name: Check assets
+        # Every sprite and room the code can ask for exists in public/, and
+        # public/ stays under its size budget (scripts/check-assets.mjs)
+        run: npm run check-assets
+
+  hook-smoke:
+    # The hook is the one piece every user runs, so the real one runs end to
+    # end on each platform, installed in a folder with spaces and accents,
+    # against a stub office (tests/hook-smoke.mjs, Node built-ins only: no
+    # npm ci). It needs nothing but Node: no Git Bash, Python or curl.
+    name: hook on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out the way Git for Windows does by default
+        # Why: core.autocrlf=true is the Git for Windows installer default,
+        # so this is the checkout a Windows user gets
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf true
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run the hook end to end
+        if: runner.os != 'Windows'
+        run: node tests/hook-smoke.mjs
+
+      - name: Run the hook end to end, with Node and Windows alone on the PATH
+        # Why: the runner has Git Bash and Python, which many people do not
+        if: runner.os == 'Windows'
+        run: |
+          $env:PATH = "$(Split-Path (Get-Command node).Source);$env:SystemRoot\System32"
+          node tests/hook-smoke.mjs
+
+  office-smoke:
+    # What a person does after downloading the office: open it from nothing and
+    # work in it. The real server against a stand-in for NVIDIA's API
+    # (tests/office-smoke.mjs). On Windows through Oficina-NVIDIA.cmd, and its PATH has neither bash nor Python.
+    name: office on ${{ matrix.os }} (Node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, node: 22 }
+          - { os: windows-latest, node: 26 }
+          - { os: macos-latest, node: 22 }
+          - { os: ubuntu-latest, node: 22 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Check out the way Git for Windows does by default
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf true
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Open the office and work in it
+        run: node tests/office-smoke.mjs
+
+      - name: Test the engine and the office's own sessions
+        if: runner.os == 'Windows'
+        run: >-
+          npx vitest run nvidia- requests
+          office-manager office-conversation office-routes oficina

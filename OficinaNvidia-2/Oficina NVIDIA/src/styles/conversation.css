@@ -1,0 +1,130 @@
+/* ===== CONVERSATION — talking with one of the office's own Claudes =====
+   Sits in the chat column (src/components/ConversationPanel.tsx); expanded,
+   the column takes the place of the room. */
+
+/* Wide enough to read; the stack of requests moves with it (permission.css) */
+.app-body.talking .chat-column { width: 352px; }
+.app-body.talking .perm-stack { right: 368px; }
+.app-body.talking .agent-card.side-right { right: 360px; }
+.app-body.talk-expanded .office-view { display: none; }
+.app-body.talk-expanded .chat-column { flex: 1; width: auto; }
+
+.talk-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #1a1d21;
+  border-left: 1px solid #35363a;
+  color: #d1d2d3;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  -webkit-app-region: no-drag;
+}
+.talk-panel button, .talk-panel select, .talk-panel textarea { font: inherit; color: inherit; }
+.talk-panel button {
+  background: #2a2d32;
+  border: 1px solid #44474d;
+  border-radius: 5px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.talk-panel button:hover:not(:disabled) { background: #353940; }
+.talk-panel button:disabled { opacity: 0.45; cursor: default; }
+.talk-panel :is(button, select, textarea, summary, a):focus-visible { outline: 2px solid #4fa3ff; outline-offset: 1px; }
+
+.talk-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 8px 7px 12px;
+  border-bottom: 1px solid #35363a;
+}
+.talk-who { flex: 1; min-width: 0; }
+.talk-who > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.talk-who strong { color: #fff; font-size: 13px; }
+.talk-who span { color: #9a9ca0; font-size: 11px; }
+.talk-head button { border-color: transparent; background: none; padding: 2px 7px; }
+
+.talk-shared { display: flex; gap: 8px; align-items: center; padding: 7px 12px; background: #2a2413; border-bottom: 1px solid #6b5a1e; font-size: 11px; }
+.talk-shared span { flex: 1; }
+
+.talk-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  user-select: text;
+}
+.talk-list > * { flex-shrink: 0; min-width: 0; }
+.app-body.talk-expanded .talk-list > * { width: 100%; max-width: 780px; margin-inline: auto; }
+.app-body.talk-expanded .talk-panel { font-size: 13.5px; }
+
+.talk-user {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #2b3a4d;
+  color: #eef3f8;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.talk-user.queued { opacity: 0.65; }
+.talk-queued { font-size: 10px; margin-top: 3px; }
+.talk-working, .talk-empty { color: #9a9ca0; font-style: italic; }
+
+.talk-panel pre {
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 11px;
+  background: #101214;
+  border: 1px solid #2b2e33;
+  border-radius: 5px;
+  padding: 7px 9px;
+  overflow: auto;
+}
+
+.talk-tool { font-size: 11px; color: #a9abaf; }
+.talk-tool summary { display: flex; gap: 6px; align-items: baseline; cursor: pointer; list-style: none; }
+.talk-tool summary::-webkit-details-marker { display: none; }
+.talk-tool summary:hover { color: #fff; }
+.talk-tool-mark { width: 10px; flex-shrink: 0; text-align: center; }
+.talk-tool.ok .talk-tool-mark { color: #2bac76; }
+.talk-tool:is(.failed, .denied) :is(.talk-tool-mark, .talk-tool-status) { color: #ff7b74; }
+.talk-tool-name { flex-shrink: 0; font-weight: 600; }
+.talk-tool-summary { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.talk-tool pre { margin-top: 5px; max-height: 220px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.talk-tool-cut { margin-top: 3px; font-style: italic; }
+
+.talk-notice { text-align: center; font-size: 11px; color: #9a9ca0; }
+.talk-notice.error, .talk-error { color: #ff9b95; }
+.talk-notice pre { text-align: left; margin-top: 4px; white-space: pre-wrap; color: #a9abaf; }
+.talk-error { padding: 6px 12px 0; }
+.talk-earlier { align-self: center; }
+
+.talk-composer, .talk-failed { padding: 9px 10px; border-top: 1px solid #35363a; }
+.talk-composer textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  background: #222529;
+  border: 1px solid #44474d;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.talk-failed pre { margin-top: 6px; max-height: 90px; white-space: pre-wrap; user-select: text; }
+.talk-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 5px; margin-top: 6px; font-size: 11px; }
+.talk-actions :is(select, span) { margin-right: auto; }
+.talk-actions select { background: #222529; border: 1px solid #44474d; border-radius: 5px; padding: 3px 4px; max-width: 120px; }
+.talk-panel :is(.talk-send, .talk-resume) { background: #1f7a55; border-color: #2bac76; color: #fff; }
+.talk-panel :is(.talk-send, .talk-resume):hover:not(:disabled) { background: #26936a; }
+.talk-panel .talk-stop { border-color: #f0b429; }
+
+.talk-requests { max-height: 60%; overflow-y: auto; flex-shrink: 0; padding: 8px 10px 0; display: flex; flex-direction: column; gap: 8px; }
+.talk-requests .perm-card { box-shadow: none; animation: none; }
+.app-body.talk-expanded .talk-requests > * { width: 100%; max-width: 780px; margin-inline: auto; }
+.talk-requests .perm-where { display: none; }
+.talk-requests .perm-title { white-space: normal; }
