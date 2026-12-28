@@ -18,7 +18,14 @@ if (tipo === 'claude') {
     return usoId
   }
   const resultado = (tool_use_id, content, is_error = false) => di({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id, content, is_error }] } })
-  const fin = (extra = {}) => di({ type: 'result', subtype: 'success', is_error: false, result: '', ...extra })
+  // Lo que se le escribe mientras trabaja lo lee al terminar.
+  const cola = []
+  let ocupado = false
+  const fin = (extra = {}) => {
+    di({ type: 'result', subtype: 'success', is_error: false, result: '', ...extra })
+    ocupado = false
+    if (cola.length) atender(cola.shift())
+  }
   const texto = (t) => {
     const mid = 'm' + ++n
     const ev = (event) => di({ type: 'stream_event', event })
@@ -53,11 +60,16 @@ if (tipo === 'claude') {
       }
     } else if (m.type === 'control_response') pendiente?.luego(m.response.response)
     else if (m.type === 'user') {
-      const t = m.message.content
+      if (ocupado) cola.push(m.message.content)
+      else atender(m.message.content)
+    }
+  })
+  function atender(t) {
+      ocupado = true
       di({ type: 'system', subtype: 'init', session_id: id, permissionMode: modo })
       guardar('user', t)
       if (t.startsWith('permiso'))
-        pedir('Bash', { command: 'npm test && echo "hola"' }, { permission_suggestions: [{ type: 'setMode', mode: 'acceptEdits', destination: 'session' }] }, (r) => (texto('respuesta ' + JSON.stringify(r)), fin()))
+        pedir('Bash', { command: 'npm test && echo "hola"' }, { permission_suggestions: [{ type: 'setMode', mode: 'acceptEdits', destination: 'session' }] }, (r) => (texto('respuesta ' + JSON.stringify(r)), fin(r.behavior === 'deny' ? { permission_denials: [{ tool_use_id: r.toolUseID }] } : {})))
       else if (t.startsWith('pregunta'))
         pedir('AskUserQuestion', { questions: [
           { question: '¿Qué color?', header: 'Color', multiSelect: false, options: [{ label: 'Azul', description: 'Como el mar' }, { label: 'Rojo', description: '' }] },
@@ -90,8 +102,7 @@ if (tipo === 'claude') {
         guardar('assistant', [{ type: 'text', text: r }])
         fin()
       }
-    }
-  })
+  }
   lineas.on('close', () => process.exit())
 } else {
   let t = ''

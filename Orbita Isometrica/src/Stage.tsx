@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent, type KeyboardEvent } from 'react'
+import { useRef, useState, type PointerEvent, type KeyboardEvent, type ReactNode } from 'react'
 import {
   Sun,
   Moon,
@@ -30,6 +30,7 @@ type StageProps = {
   toggleNames: () => void
   toggleFocus: () => void
   templates: () => void
+  children?: ReactNode
 }
 type Drag = {
   id: string
@@ -53,6 +54,7 @@ export default function Stage({
   toggleNames,
   toggleFocus,
   templates,
+  children,
 }: StageProps) {
   const [zoom, setZoom] = useState(100)
   const [pan, setPan] = useState({ x: 0, y: 0 })
@@ -60,7 +62,15 @@ export default function Stage({
   const drag = useRef<Drag | null>(null),
     stage = useRef<HTMLDivElement>(null)
   const d = preview || design
-  const statesNow = crewNow(useLive(), d.agents, step)
+  const live = useLive()
+  const statesNow = crewNow(live, d.agents, step)
+  /** Lo que lleva sobre la cabeza quien te espera */
+  const signOf = (id: string) => {
+    const asks = live?.solicitudes.find((r) => r.sessionId === id)
+    if (asks) return { permission: '!', question: '?', plan: '? plan' }[asks.kind]
+    const s = live?.sesiones.find((s) => s.id === id)
+    return s?.estado === 'failed' ? '✕' : s?.turno ? '⏳' : ''
+  }
   const zoomTo = (level: number) => {
     const value = clamp(level, 60, 220)
     setZoom(value)
@@ -146,7 +156,8 @@ export default function Stage({
           </Place>
           {d.agents.map((a, i) => {
             const { state, task } = statesNow[i]
-            const walk = stroll(d, i, d.animate, editing)
+            const walk = stroll(d, i, d.animate, editing, live)
+            const sign = editing ? '' : signOf(a.id)
             return (
               <button
                 key={a.id}
@@ -157,6 +168,11 @@ export default function Stage({
                 title={a.name + ' · ' + task}
                 onClick={() => pick(a.id)}
               >
+                {sign && (
+                  <span className="sign" aria-hidden="true">
+                    {sign}
+                  </span>
+                )}
                 {(prefs.names || a.id === lit || a.id === selected) && (
                   <span className="tag">
                     {state === 'idle' ? <Coffee /> : state === 'waiting' ? <Hourglass /> : <i />}
@@ -249,6 +265,7 @@ export default function Stage({
           </IconButton>
         )}
       </div>
+      {children}
     </section>
   )
 }

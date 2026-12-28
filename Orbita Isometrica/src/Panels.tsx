@@ -15,13 +15,14 @@ import {
   Play,
   Eye,
   FlaskConical,
+  CircleAlert,
+  Plus,
 } from 'lucide-react'
 import { type Agent, type Preferences, type Status, activity, providerName, states, history } from './model.ts'
-import { aiName, crewNow, useLive } from './live'
-import { Pending } from './Office'
+import { aiName, crewNow, doing, folderName, useLive, type Live } from './live'
 import { Portrait, Source, EventIcon, IconButton, Modal, Toggle } from './ui'
 
-type Session = { team: Agent[]; step: number; at: number; open: (id: string) => void }
+type Crew = { team: Agent[]; step: number; at: number; open: (id: string) => void }
 const time = (at: number, age: number) =>
   new Date(at - age * 1000).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 function Log({
@@ -32,31 +33,30 @@ function Log({
   limit = 24,
   filter,
   query = '',
-}: Session & { limit?: number; filter?: string; query?: string }) {
+}: Crew & { limit?: number; filter?: string; query?: string }) {
   const live = useLive()
+  // En la oficina de verdad se recuerda también a quien ya se fue.
   const happened = live
-    ? live.actividad.flatMap((ev) => {
-        const agent = team.find((a) => a.id === ev.agente)
-        return agent
-          ? [{ key: ev.id, agent, label: ev.texto, state: ev.estado, when: time(ev.hora, 0), source: aiName(live, agent.id) }]
-          : []
-      })
-    : history(team, step).map((ev) => ({ ...ev, key: ev.age, when: time(at, ev.age), source: ev.agent.provider as string }))
+    ? live.actividad.map((ev) => ({ key: ev.id, id: ev.sesion, name: ev.quien, label: ev.texto, state: ev.estado, when: time(ev.hora, 0), source: '' }))
+    : history(team, step).map((ev) => ({
+        ...ev, key: ev.age, id: ev.agent.id, name: ev.agent.name, when: time(at, ev.age), source: ev.agent.provider as string,
+      }))
+  const here = (id: string) => !live || live.sesiones.some((s) => s.id === id)
   const events = happened.filter(
     (ev) =>
-      (!filter || ev.agent.id === filter) &&
-      [ev.agent.name, ev.label, ev.source]
+      (!filter || ev.id === filter) &&
+      [ev.name, ev.label, ev.source]
         .join(' ')
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   )
   return (
     <div className="events">
-      {events.slice(0, limit).map(({ agent, label, key, when, state }) => (
-        <button className="event" key={key} onClick={() => open(agent.id)} disabled={!!filter}>
+      {events.slice(0, limit).map(({ id, name, label, key, when, state }) => (
+        <button className="event" key={key} onClick={() => open(id)} disabled={!!filter || !here(id)}>
           <EventIcon state={state} />
           <span>
-            <strong>{agent.name}</strong> {label[0].toLowerCase() + label.slice(1)}
+            <strong>{name}</strong> {label[0].toLowerCase() + label.slice(1)}
           </span>
           <time>{when}</time>
         </button>
@@ -78,16 +78,15 @@ export function Team({
   light,
   viewLog,
   ...session
-}: Session & { light: (id: string) => void; viewLog: () => void }) {
-  const live = useLive()
+}: Crew & { light: (id: string) => void; viewLog: () => void }) {
   const [filter, setFilter] = useState('all')
   const [show, setShow] = useState(false)
   const { team, open, step } = session
-  const now = crewNow(live, team, step)
-  const sourceOf = (a: Agent) => (live ? aiName(live, a.id) : providerName[a.provider])
+  const now = crewNow(null, team, step)
+  const sourceOf = (a: Agent) => providerName[a.provider]
   const filters: Record<string, string> = {
     all: 'Todos',
-    ...Object.fromEntries((live ? team.map(sourceOf) : Object.values(providerName)).map((n) => ['de ' + n, n])),
+    ...Object.fromEntries(Object.values(providerName).map((n) => ['de ' + n, n])),
     ...states,
   }
   const list = team
@@ -95,7 +94,6 @@ export function Team({
     .filter(({ a, state }) => filter === 'all' || filter === 'de ' + sourceOf(a) || filter === state)
   return (
     <div className="team">
-      <Pending team={team} open={open} />
       <div className="line">
         <h2>
           <UsersRound />
@@ -171,12 +169,82 @@ export function Team({
     </div>
   )
 }
+const stateLabel = { ...states, idle: 'Libre', failed: 'Detenida' }
+/** Las sesiones abiertas, de la oficina y de la terminal. */
+export function Sessions({ live, light, viewLog, start, ...session }: Crew & { live: Live; light: (id: string) => void; viewLog: () => void; start: () => void }) {
+  return (
+    <div className="team">
+      {!live.unida && (
+        <p className="problem" role="alert">
+          <CircleAlert size={17} />
+          La oficina está cerrada. Abre Orbita.cmd para seguir.
+        </p>
+      )}
+      <h2>
+        <UsersRound />
+        Sesiones <span className="count">{live.sesiones.length}</span>
+      </h2>
+      <div className="rows">
+        {live.sesiones.map((s) => {
+          const agent = session.team.find((a) => a.id === s.id)
+          const asks = live.solicitudes.find((r) => r.sessionId === s.id)
+          const Icon = s.estado === 'working' ? AudioLines : s.estado === 'idle' ? Coffee : s.estado === 'failed' ? CircleAlert : Hourglass
+          return (
+            <button
+              key={s.id}
+              className="person"
+              onClick={() => session.open(s.id)}
+              onMouseEnter={() => light(s.id)}
+              onMouseLeave={() => light('')}
+              onFocus={() => light(s.id)}
+              onBlur={() => light('')}
+            >
+              {agent && <Portrait agent={agent} />}
+              <span className="id">
+                <strong title={s.carpeta}>{folderName(s.carpeta)}</strong>
+                <span className="source">
+                  {aiName(live, s)}
+                  {s.externa && ' · terminal'}
+                </span>
+                <span className="source now">{s.estado === 'idle' ? s.titulo : doing(s, asks)}</span>
+              </span>
+              <span className={'badge ' + s.estado}>
+                <Icon size={15} />
+                {stateLabel[s.estado]}
+              </span>
+            </button>
+          )
+        })}
+        {!live.sesiones.length && (
+          <div className="nobody">
+            <p>No hay nadie en la oficina. Abre una sesión y alguien entrará a trabajar en tu carpeta.</p>
+            <button className="primary" onClick={start}>
+              <Plus />
+              Nueva sesión
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="log-head line">
+        <h2>
+          <Activity />
+          Actividad reciente
+        </h2>
+        <button className="link" onClick={viewLog}>
+          Ver todo
+          <ArrowRight size={15} />
+        </button>
+      </div>
+      <Log {...session} limit={6} />
+    </div>
+  )
+}
 export function Details({
   close,
   edit,
   id,
   ...session
-}: Session & { id: string; close: () => void; edit: () => void }) {
+}: Crew & { id: string; close: () => void; edit: () => void }) {
   const idx = session.team.findIndex((a) => a.id === id)
   const a = session.team[idx]
   const { state, task } = activity(idx, session.step)
@@ -216,7 +284,7 @@ export function ActivityLog({
   paused,
   toggle,
   ...session
-}: Session & { close: () => void; paused: boolean; toggle: () => void }) {
+}: Crew & { close: () => void; paused: boolean; toggle: () => void }) {
   const [query, setQuery] = useState('')
   const live = useLive()
   return (

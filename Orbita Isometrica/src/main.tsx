@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Box,
@@ -12,10 +12,11 @@ import {
   X,
   FlaskConical,
   Pause,
+  Plus,
 } from 'lucide-react'
 import { designFrom, refresh, welcomeNatives, defaults, templates, move, type Preferences, type Design } from './model.ts'
 import { Logo, IconButton, Modal } from './ui'
-import { Team, ActivityLog, PreferencesPanel, Demo, Details } from './Panels'
+import { Team, Sessions, ActivityLog, PreferencesPanel, Demo, Details } from './Panels'
 import Gallery from './Gallery'
 import Stage from './Stage'
 import { Lights } from './WorldArt'
@@ -25,12 +26,16 @@ import './responsive.css'
 import './worlds.css'
 import './collection.css'
 import './office.css'
-import { Ais, Chat } from './Office'
+import { cast } from './cast'
+import { Conversation } from './Conversation'
+import { Ais, NewSession } from './Office'
+import { Requests } from './Requests'
+import { openTalk, useOpenTalk } from './talk'
 import { connect, isLive, keep, savedHere, useLive } from './live'
 
 type Tab = 'space' | 'pieces' | 'agents' | 'motion'
 type EditSnapshot = { design: Design; tab: Tab; selected: string }
-type Page = 'team' | 'activity' | 'settings' | 'demo' | 'profile' | 'gallery' | 'discard'
+type Page = 'team' | 'activity' | 'settings' | 'demo' | 'profile' | 'gallery' | 'discard' | 'new'
 const key = 'orbita.iso.v5.',
   former = ['orbita.iso.v4.', 'orbita.iso.v3.']
 function read<T>(id: string, fallback: T, parse: (r: any) => T, adapt = (v: T, _version: number) => v): T {
@@ -85,10 +90,25 @@ function App() {
   const [notice, setNotice] = useState('')
   const [paused, setPaused] = useState(false)
   const [demo, setDemo] = useState({ step: 0, at: Date.now() })
+  const talk = useOpenTalk()
+  const [bigTalk, setBigTalk] = useState(false)
+  const [request, setRequest] = useState('')
+  const [shared, setShared] = useState<string[]>([])
   const timer = useRef<number>(0)
   const panel = useRef<HTMLElement>(null)
   const editing = !!draft,
     current = draft || design
+  // En la oficina de verdad solo está quien tiene una sesión. Al personalizar se ve el equipo al completo.
+  const crewed = useMemo(
+    () => (live && !draft ? cast(design, [...live.sesiones, ...live.salen]) : current),
+    [design, draft, live?.sesiones, live?.salen],
+  )
+  const talking = live && !editing ? live.sesiones.find((s) => s.id === talk) : undefined
+  const met = useRef('')
+  useEffect(() => {
+    if (talking) met.current = talk
+    else if (live && talk && met.current === talk) openTalk(live.sesiones.find((s) => s.reemplaza === talk)?.id ?? '')
+  }, [talk, live?.sesiones])
   const pauseDemo = () => setPaused(!paused)
   const notify = (label: string) => {
     setNotice(label)
@@ -185,6 +205,13 @@ function App() {
     panel.current?.scrollTo(0, 0)
   }
   function open(id: string) {
+    if (live) {
+      if (!live.sesiones.some((s) => s.id === id)) return
+      close()
+      setFocused(false)
+      openTalk(id)
+      return
+    }
     setLit(id)
     setPage('profile')
   }
@@ -202,7 +229,9 @@ function App() {
       if (page !== 'team' || e.defaultPrevented) return
       if (e.key === 'Escape') {
         if (editing) cancel()
+        else if (request) setRequest('')
         else if (focused) setFocused(false)
+        else if (bigTalk && talking) setBigTalk(false)
         return
       }
       if (
@@ -230,7 +259,7 @@ function App() {
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
   })
-  const session = { team: design.agents, ...demo, open }
+  const session = { team: crewed.agents, ...demo, open }
   return (
     <div
       className={'app' + (focused ? ' focus' : '') + (editing ? ' editing' : '')}
@@ -298,18 +327,24 @@ function App() {
                 <IconButton label="Ajustes de vista" onClick={() => setPage('settings')}>
                   <Settings />
                 </IconButton>
-                <button className="primary" onClick={() => startEditing()}>
+                <button className={live ? 'secondary restyle' : 'primary'} aria-label="Personalizar" onClick={() => startEditing()}>
                   <Paintbrush />
-                  Personalizar
+                  <span>Personalizar</span>
                 </button>
+                {live && (
+                  <button className="primary" onClick={() => setPage('new')}>
+                    <Plus />
+                    Nueva sesión
+                  </button>
+                )}
               </div>
             </>
           )}
         </header>
       )}
-      <main>
+      <main className={talking && bigTalk ? 'big' : ''}>
         <Stage
-          design={current}
+          design={crewed}
           step={demo.step}
           prefs={prefs}
           editing={editing}
@@ -317,16 +352,18 @@ function App() {
           lit={lit}
           focus={focused}
           pick={pick}
-          save={save}
+          save={live && !editing ? (d) => apply({ ...design, night: d.night }) : save}
           toggleNames={() => settings({ ...prefs, names: !prefs.names })}
           toggleFocus={() => {
             setFocused(!focused)
             setLit('')
           }}
           templates={() => setPage('gallery')}
-        />
+        >
+          {live && !editing && <Requests elsewhere={talking?.id ?? ''} open={request} pick={setRequest} />}
+        </Stage>
         {!focused && (
-          <aside ref={panel} aria-label={editing ? 'Editor de oficina' : 'Equipo y actividad'}>
+          <aside ref={panel} className={talking ? 'talking' : ''} aria-label={editing ? 'Editor de oficina' : 'Equipo y actividad'}>
             {draft ? (
               <Editor
                 design={draft}
@@ -341,6 +378,23 @@ function App() {
                 }}
                 notify={notify}
               />
+            ) : talking ? (
+              <Conversation
+                session={talking}
+                team={crewed.agents}
+                big={bigTalk}
+                resize={() => setBigTalk(!bigTalk)}
+                shared={shared.includes(talking.id)}
+                seen={() => setShared(shared.filter((id) => id !== talking.id))}
+              />
+            ) : live ? (
+              <Sessions
+                {...session}
+                live={live}
+                light={(id) => page === 'team' && setLit(id)}
+                viewLog={() => setPage('activity')}
+                start={() => setPage('new')}
+              />
             ) : (
               <Team
                 {...session}
@@ -353,12 +407,16 @@ function App() {
           </aside>
         )}
       </main>
-      {page === 'profile' && lit && live && (
-        <Chat
-          agent={design.agents.find((a) => a.id === lit)!}
-          edit={() => startEditing(lit)}
+      {page === 'new' && live && (
+        <NewSession
           close={close}
           openAis={() => setPage('demo')}
+          started={(id, both) => {
+            if (both) setShared([...shared, id])
+            close()
+            setFocused(false)
+            openTalk(id)
+          }}
         />
       )}
       {page === 'profile' && lit && !live && (

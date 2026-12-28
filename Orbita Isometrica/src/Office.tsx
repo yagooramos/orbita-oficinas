@@ -1,387 +1,265 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import {
-  ArrowUp, Check, ChevronRight, CircleAlert, CornerLeftUp, Folder, FolderOpen, Hand, Info, Paintbrush, Plus,
-  RefreshCw, Settings2, Square, SquarePen, Trash2, TriangleAlert, Wrench,
-} from 'lucide-react'
-import { aiName, ask, useLive, type Ai, type Live, type Message, type Permission } from './live'
-import type { Agent } from './model.ts'
-import { Badge } from './Panels'
-import { IconButton, Modal, Portrait, Source } from './ui'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Check, FolderOpen, History, KeyRound, Play, Plus, RefreshCw, Settings2, Trash2 } from 'lucide-react'
+import { ask, folderName, Refusal, useLive, type Ai, type Live, type Mode } from './live'
+import { FolderPicker, modes, Problem, useOrder } from './office-ui'
+import { IconButton, Modal, Toggle } from './ui'
 
-/** Ejecuta una orden y recuerda por qué ha fallado, si falla. */
-function useOrder() {
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  async function order(what: () => Promise<unknown>) {
-    setBusy(true)
-    setError('')
-    try {
-      await what()
-      return true
-    } catch (e) {
-      setError((e as Error).message)
-      return false
-    } finally {
-      setBusy(false)
-    }
-  }
-  return { error, busy, order }
-}
-const Problem = ({ text }: { text: string }) =>
-  text ? (
-    <p className="problem" role="alert">
-      <CircleAlert size={17} />
-      {text}
-    </p>
-  ) : null
+const about: Record<string, string> = { coding: 'programar', reasoning: 'problemas difíciles', fast: 'rápido', general: 'general' }
 
-/** Lo justo para leer bien una respuesta: bloques de código, `código` y negritas. Nunca HTML. */
-function Text({ children }: { children: string }) {
-  const inline = (t: string): ReactNode[] =>
-    t.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((s, i) =>
-      s.length > 2 && s[0] === '`' && s.endsWith('`') ? (
-        <code key={i}>{s.slice(1, -1)}</code>
-      ) : s.length > 4 && s.startsWith('**') && s.endsWith('**') ? (
-        <strong key={i}>{s.slice(2, -2)}</strong>
-      ) : (
-        s.replace(/^#{1,6} /gm, '')
-      ),
-    )
-  return children
-    .split(/```[^\n]*\n([\s\S]*?)(?:```|$)/)
-    .map((s, i) => (i % 2 ? <pre key={i} tabIndex={0}>{s.trimEnd()}</pre> : s.trim() && <p key={i}>{inline(s.trim())}</p>))
-}
-
-export function Ask({ agent, ask: p }: { agent: Agent; ask: Permission }) {
+function NvidiaKey({ live, done }: { live: Live; done?: () => void }) {
+  const [clave, setKey] = useState('')
   const { error, busy, order } = useOrder()
-  const reply = (permitir: boolean) =>
-    order(() => ask('POST', `agentes/${agent.id}/permiso`, { permiso: p.id, permitir }))
+  const save = async (path: string, value?: object) => {
+    if (!(await order(() => ask('POST', path, value)))) return
+    setKey('')
+    done?.()
+  }
+  // No es un formulario: así el navegador no ofrece guardar la clave como contraseña de una web.
   return (
-    <div className="permission" role="group" aria-label={agent.name + ' pide permiso'}>
-      <strong>
-        <Hand size={18} />
-        {agent.name} pide permiso
-      </strong>
-      <p>{p.titulo}</p>
-      <pre tabIndex={0}>{p.detalle}</pre>
-      <Problem text={error} />
-      <div className="modal-actions">
-        <button className="secondary" disabled={busy} onClick={() => reply(false)}>
-          Denegar
+    <div className="key">
+      <p>
+        Los modelos de NVIDIA necesitan tu clave. Se consigue gratis en build.nvidia.com con tu cuenta. Se guarda solo en
+        este ordenador y solo se envía a NVIDIA.
+      </p>
+      {live.nvidiaAnterior && (
+        <button type="button" className="secondary" disabled={busy} onClick={() => save('nvidia/anterior')}>
+          <History />
+          Traer la clave y las conversaciones de la Oficina NVIDIA
         </button>
-        <button className="primary" disabled={busy} onClick={() => reply(true)}>
-          <Check />
-          Permitir una vez
+      )}
+      <div className="folder-line">
+        <input
+          type="password"
+          autoComplete="off"
+          aria-label="Clave de NVIDIA"
+          placeholder="nvapi-…"
+          value={clave}
+          onChange={(e) => setKey(e.target.value)}
+        />
+        <button type="button" className="secondary" disabled={busy || !clave.trim()} onClick={() => save('nvidia', { clave })}>
+          <KeyRound />
+          {busy ? 'Comprobando…' : 'Comprobar y guardar'}
         </button>
       </div>
+      <Problem text={error} />
     </div>
   )
 }
 
-type Places = { ruta: string; arriba: string; dentro: { nombre: string; ruta: string }[] }
-function FolderPicker({ from, pick }: { from: string; pick: (path: string) => void }) {
-  const [here, setHere] = useState<Places | null>(null)
-  const { error, order } = useOrder()
-  const go = (ruta: string) => order(async () => setHere(await ask<Places>('POST', 'carpetas', { ruta })))
-  useEffect(() => {
-    // La carpeta habitual puede no existir todavía.
-    go(from).then((ok) => ok || go(''))
-  }, [])
-  return (
-    <div className="folders">
-      <div className="line">
-        <span className="path">{here?.ruta}</span>
-        <button type="button" className="secondary" disabled={!here} onClick={() => pick(here!.ruta)}>
-          Usar esta
-        </button>
-      </div>
-      <Problem text={error} />
-      <ul>
-        {here?.arriba && (
-          <li>
-            <button type="button" onClick={() => go(here.arriba)}>
-              <CornerLeftUp size={17} />
-              Subir un nivel
-            </button>
-          </li>
-        )}
-        {here?.dentro.map((d) => (
-          <li key={d.ruta}>
-            <button type="button" onClick={() => go(d.ruta)}>
-              <Folder size={17} />
-              {d.nombre}
-              <ChevronRight size={15} />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
+type Form = { ia: string; carpeta: string; tarea: string; modo: Mode; modelo: string }
+type Recent = { id: string; ia: string; titulo: string; carpeta: string; hora: number; existe: boolean; abierta?: boolean; modo?: Mode; modelo?: string }
+type Start = Partial<Form> & { ia: string; retomar?: string; confio?: boolean }
+// La tarea escrita y sin mandar no se pierde al cerrar la ventana.
+let unsent: Form | null = null
 
-function Prepare({ agent, live, done, openAis }: { agent: Agent; live: Live; done: () => void; openAis: () => void }) {
-  const now = live.agentes[agent.id]
-  const ready = live.ias.filter((a) => a.lista)
-  const usual = agent.provider === 'nvidia' ? 'codex' : 'claude'
-  const [ia, setIa] = useState(now?.ia ?? (ready.find((a) => a.id === usual) ?? ready[0])?.id ?? '')
-  const [carpeta, setFolder] = useState(now?.carpeta ?? live.habitual)
-  const [permiso, setLimit] = useState(now?.permiso ?? 'leer')
-  const [picking, setPicking] = useState(false)
-  const { error, busy, order } = useOrder()
-  const chosen = live.ias.find((a) => a.id === ia)
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (await order(() => ask('PUT', 'agentes/' + agent.id, { ia, carpeta, permiso }))) done()
-  }
-  return (
-    <form className="prepare" onSubmit={submit}>
-      <fieldset>
-        <legend>¿Con qué IA trabaja?</legend>
-        <div className="options">
-          {live.ias.map((a) => (
-            <label key={a.id} className={a.lista ? '' : 'missing'}>
-              <input type="radio" name="ia" checked={ia === a.id} onChange={() => setIa(a.id)} />
-              <span>
-                {a.nombre}
-                {!a.lista && <small>No encontrada</small>}
-              </span>
-            </label>
-          ))}
-        </div>
-        {chosen && !chosen.lista && <p className="hint">{chosen.instalar}</p>}
-        <button type="button" className="link" onClick={openAis}>
-          <Plus size={15} />
-          Añadir otra IA
-        </button>
-      </fieldset>
-      <fieldset>
-        <legend>¿En qué carpeta?</legend>
-        <div className="folder-line">
-          <input
-            type="text"
-            aria-label="Carpeta de trabajo"
-            spellCheck={false}
-            value={carpeta}
-            onChange={(e) => setFolder(e.target.value)}
-          />
-          <button type="button" className="secondary" aria-expanded={picking} onClick={() => setPicking(!picking)}>
-            <FolderOpen />
-            Buscar
-          </button>
-        </div>
-        {picking && (
-          <FolderPicker
-            from={carpeta}
-            pick={(p) => {
-              setFolder(p)
-              setPicking(false)
-            }}
-          />
-        )}
-      </fieldset>
-      <fieldset>
-        <legend>¿Qué puede hacer?</legend>
-        <div className="options">
-          <label>
-            <input type="radio" name="permiso" checked={permiso === 'leer'} onChange={() => setLimit('leer')} />
-            <span>
-              Solo leer
-              <small>Mira y responde, sin cambiar archivos.</small>
-            </span>
-          </label>
-          <label>
-            <input type="radio" name="permiso" checked={permiso === 'editar'} onChange={() => setLimit('editar')} />
-            <span>
-              Cambiar archivos
-              <small>Crea y modifica dentro de su carpeta.</small>
-            </span>
-          </label>
-        </div>
-        {chosen?.propia ? (
-          <p className="hint warn">
-            <TriangleAlert size={17} />
-            Órbita no puede limitar lo que hace {chosen.nombre}. Depende de las opciones que lleve su comando.
-          </p>
-        ) : (
-          <p className="hint">
-            {ia === 'codex'
-              ? 'Codex no pregunta: trabaja dentro de este límite.'
-              : permiso === 'editar'
-                ? 'Antes de ejecutar comandos, Claude te pedirá permiso aquí.'
-                : 'Si quiere mirar fuera de su carpeta, Claude te pedirá permiso aquí.'}
-          </p>
-        )}
-      </fieldset>
-      <Problem text={error} />
-      <div className="modal-actions">
-        {now && (
-          <button type="button" className="secondary" onClick={done}>
-            Volver
-          </button>
-        )}
-        <button className="primary" disabled={busy || !ia}>
-          <Check />
-          {now ? 'Guardar' : 'Preparar a ' + agent.name}
-        </button>
-      </div>
-    </form>
-  )
-}
-
-const hour = (at: number) => new Date(at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-// Lo que se estaba escribiendo a cada agente no se pierde al cerrar su ventana.
-const drafts = new Map<string, string>()
-export function Chat({ agent, close, edit, openAis }: { agent: Agent; close: () => void; edit: () => void; openAis: () => void }) {
+export function NewSession({ close, started, openAis }: { close: () => void; started: (id: string, shared: boolean) => void; openAis: () => void }) {
   const live = useLive()!
-  const now = live.agentes[agent.id]
-  const [setup, setSetup] = useState(!now)
-  const [list, setList] = useState<Message[]>([])
-  const [text, setText] = useState(drafts.get(agent.id) ?? '')
-  const { error, busy, order } = useOrder()
-  const end = useRef<HTMLDivElement>(null)
-  const working = now && now.estado !== 'idle'
-  useEffect(() => {
-    let current = true
-    ask<Message[]>('GET', 'agentes/' + agent.id)
-      .then((m) => current && setList(m))
-      .catch(() => {})
-    return () => {
-      current = false
-    }
-  }, [agent.id, now?.mensajes])
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' })
-  }, [list, now?.permisos.length, setup])
-  const write = (t: string) => {
-    drafts.set(agent.id, t)
-    setText(t)
+  const [tab, setTab] = useState<'new' | 'recent'>('new')
+  const [form, setForm] = useState<Form>(() => {
+    const first = live.ias.find((a) => a.lista) ?? live.ias[0]
+    return unsent ?? { ia: first.id, carpeta: live.recientes[0] ?? live.habitual, tarea: '', modo: first.modos[0], modelo: '' }
+  })
+  const [picking, setPicking] = useState(false)
+  const [recent, setRecent] = useState<Recent[] | null>(null)
+  const [query, setQuery] = useState('')
+  /** Lo que se iba a abrir y espera a que confíes en su carpeta */
+  const [trust, setTrust] = useState<{ start: Start; folder: string } | null>(null)
+  const { error, busy, order, setError } = useOrder()
+  const ai = live.ias.find((a) => a.id === form.ia)
+  const set = (next: Partial<Form>) => {
+    const whole = { ...form, ...next }
+    unsent = whole
+    setForm(whole)
+    setTrust(null)
   }
-  async function send() {
-    if (!text.trim() || working || busy) return
-    if (await order(() => ask('POST', `agentes/${agent.id}/tarea`, { texto: text, nombre: agent.name, rol: agent.role }))) write('')
+  useEffect(() => {
+    ask<{ sesiones: Recent[] }>('GET', 'recientes').then((r) => setRecent(r.sesiones), () => setRecent([]))
+  }, [])
+  const launch = (start: Start) =>
+    order(async () => {
+      try {
+        const r = await ask<{ id: string; compartida: boolean }>('POST', 'sesiones', { ...start, modelo: start.modelo || undefined })
+        // El modo se elige cada vez: nunca se arrastra uno que pregunte menos.
+        if (!start.retomar) unsent = { ...form, tarea: '', modo: ai!.modos[0] }
+        started(r.id, r.compartida)
+      } catch (e) {
+        if (!(e instanceof Refusal) || e.data.falta !== 'confianza') throw e
+        setTrust({ start, folder: e.data.carpeta! })
+      }
+    })
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    launch(form)
   }
+  const found = recent?.filter((r) => (r.titulo + ' ' + r.carpeta).toLowerCase().includes(query.trim().toLowerCase()))
   return (
-    <Modal title={setup && now ? 'Ajustes de ' + agent.name : agent.name} close={close} wide>
-      <div className="chat-head line">
-        <Portrait agent={agent} size={52} />
-        <div>
-          <span>{agent.role}</span>
-          <Source agent={agent} />
-          {now && !setup && (
-            <span className="path" title={now.carpeta}>
-              {now.carpeta} · {now.permiso === 'leer' ? 'solo leer' : 'puede cambiar archivos'}
-            </span>
-          )}
-        </div>
-        {now && !setup && (
-          <div className="chat-tools">
-            <Badge state={now.estado} />
-            <IconButton label="IA, carpeta y permisos" disabled={working} onClick={() => setSetup(true)}>
-              <Settings2 />
-            </IconButton>
-            <IconButton
-              label="Empezar una conversación nueva"
-              disabled={working || !list.length}
-              onClick={() => order(() => ask('POST', `agentes/${agent.id}/nueva`))}
-            >
-              <SquarePen />
-            </IconButton>
-            <IconButton label="Editar aspecto" onClick={edit}>
-              <Paintbrush />
-            </IconButton>
-          </div>
-        )}
+    <Modal title="Nueva sesión" close={close} wide>
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'new'} onClick={() => setTab('new')}>
+          Empezar de cero
+        </button>
+        <button role="tab" aria-selected={tab === 'recent'} onClick={() => setTab('recent')}>
+          Conversaciones recientes
+        </button>
       </div>
-      {setup ? (
-        <Prepare agent={agent} live={live} done={() => setSetup(false)} openAis={openAis} />
-      ) : (
-        <>
-          <div className="chat" role="log" aria-label={'Conversación con ' + agent.name} tabIndex={0}>
-            {!list.length && <p className="empty">Escríbele su primera tarea.</p>}
-            {list.map((m) =>
-              m.de === 'tu' || m.de === 'agente' ? (
-                <div key={m.id} className={'bubble ' + m.de}>
-                  <Text>{m.texto}</Text>
-                  <time>{hour(m.hora)}</time>
-                </div>
-              ) : (
-                <div key={m.id} className={'step ' + m.de}>
-                  {m.de === 'paso' ? <Wrench size={14} /> : m.de === 'error' ? <CircleAlert size={16} /> : <Info size={14} />}
-                  <span>{m.texto}</span>
-                </div>
-              ),
+      {tab === 'new' ? (
+        <form className="prepare" onSubmit={submit}>
+          <fieldset>
+            <legend>¿Con qué IA?</legend>
+            <div className="options">
+              {live.ias.map((a) => (
+                <label key={a.id} className={a.lista ? '' : 'missing'}>
+                  <input type="radio" name="ia" checked={form.ia === a.id} onChange={() => set({ ia: a.id, modo: a.modos[0], modelo: '' })} />
+                  <span>
+                    {a.nombre}
+                    {!a.lista && <small>{a.id === 'nvidia' ? 'Falta la clave' : 'No encontrada'}</small>}
+                  </span>
+                </label>
+              ))}
+              <button type="button" className="link" onClick={openAis}>
+                <Plus size={15} />
+                Añadir otra IA
+              </button>
+            </div>
+            {ai && !ai.lista && (ai.id === 'nvidia' ? <NvidiaKey live={live} /> : <p className="hint">{ai.instalar}</p>)}
+          </fieldset>
+          <fieldset>
+            <legend>¿En qué carpeta?</legend>
+            <div className="folder-line">
+              <input type="text" aria-label="Carpeta del proyecto" spellCheck={false} value={form.carpeta} onChange={(e) => set({ carpeta: e.target.value })} />
+              <button type="button" className="secondary" aria-expanded={picking} onClick={() => setPicking(!picking)}>
+                <FolderOpen />
+                Buscar
+              </button>
+            </div>
+            {!!live.recientes.length && (
+              <div className="group-filters" role="group" aria-label="Carpetas ya usadas">
+                {live.recientes.slice(0, 6).map((c) => (
+                  <button key={c} type="button" title={c} aria-pressed={c === form.carpeta} onClick={() => set({ carpeta: c })}>
+                    {folderName(c)}
+                  </button>
+                ))}
+              </div>
             )}
-            {now?.permisos.map((p) => <Ask key={p.id} agent={agent} ask={p} />)}
-            {now?.estado === 'working' && <div className="step busy">{now.tarea}…</div>}
-            <div ref={end} />
-          </div>
-          <Problem text={error || (live.unida ? '' : 'La oficina está cerrada. Abre Orbita.cmd para seguir.')} />
-          <div className="composer">
+            {picking && (
+              <FolderPicker
+                from={form.carpeta}
+                pick={(p) => {
+                  set({ carpeta: p })
+                  setPicking(false)
+                }}
+              />
+            )}
+          </fieldset>
+          <label>
+            Tarea
             <textarea
-              aria-label={'Tarea para ' + agent.name}
-              placeholder={
-                now?.estado === 'waiting'
-                  ? agent.name + ' espera tu respuesta'
-                  : working
-                    ? agent.name + ' está trabajando'
-                    : 'Escribe una tarea'
-              }
-              rows={2}
-              value={text}
-              onChange={(e) => write(e.target.value)}
+              rows={3}
+              placeholder="¿Qué tiene que hacer?"
+              value={form.tarea}
+              onChange={(e) => set({ tarea: e.target.value })}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault()
-                  send()
-                }
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && form.tarea.trim()) launch(form)
               }}
             />
-            {working ? (
-              <button className="secondary" disabled={busy} onClick={() => order(() => ask('POST', `agentes/${agent.id}/parar`))}>
-                <Square />
-                Detener
-              </button>
-            ) : (
-              <button className="primary" disabled={busy || !text.trim()} onClick={send}>
-                <ArrowUp />
-                Enviar
-              </button>
+          </label>
+          <div className="two">
+            <label>
+              Modo
+              <select value={form.modo} onChange={(e) => set({ modo: e.target.value as Mode })}>
+                {ai?.modos.map((m) => (
+                  <option key={m} value={m}>
+                    {modes[m][0]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!!ai?.modelos.length && (
+              <label>
+                Modelo
+                <select value={form.modelo} onChange={(e) => set({ modelo: e.target.value })}>
+                  <option value="">{ai.id === 'nvidia' ? 'El recomendado' : 'El habitual'}</option>
+                  {ai.modelos
+                    .filter((m) => m.value !== 'default')
+                    .map((m) => (
+                      <option key={m.value} value={m.value}>
+                        {m.displayName}
+                        {m.quiet ? ' · no contesta ahora' : m.about ? ' · ' + about[m.about] : ''}
+                      </option>
+                    ))}
+                </select>
+              </label>
             )}
+            <p className="hint">{modes[form.modo][1]}</p>
           </div>
-        </>
+          {!trust && (
+            <div className="modal-actions">
+              <button className="primary" disabled={busy || !form.tarea.trim() || !ai?.lista}>
+                <Play />
+                {busy ? 'Empezando…' : 'Empezar'}
+              </button>
+            </div>
+          )}
+        </form>
+      ) : (
+        <div className="recent">
+          <input type="search" aria-label="Buscar conversación" placeholder="Buscar" value={query} onChange={(e) => setQuery(e.target.value)} />
+          {!found && <p>Buscando conversaciones…</p>}
+          {found && !found.length && <p>No hay conversaciones.</p>}
+          <ul>
+            {found?.map((r) => {
+              const a = live.ias.find((x) => x.id === r.ia)
+              return (
+                <li key={r.ia + r.id}>
+                  <button
+                    disabled={busy || !r.existe}
+                    onClick={() => {
+                      setTrust(null)
+                      launch({ ia: r.ia, retomar: r.id, modo: a && r.modo && a.modos.includes(r.modo) ? r.modo : a?.modos[0], modelo: r.modelo })
+                    }}
+                  >
+                    <strong>{r.titulo}</strong>
+                    <small title={r.carpeta}>
+                      {[a?.nombre, folderName(r.carpeta), new Date(r.hora).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })].join(' · ')}
+                    </small>
+                    {r.abierta && <em>Estaba abierta</em>}
+                    {!r.existe && <small>Su carpeta ya no existe.</small>}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
+      <Problem text={error} />
+      {trust && (
+        <div className="permission" role="alertdialog" aria-label="¿Confías en esta carpeta?">
+          <strong>¿Confías en esta carpeta?</strong>
+          <pre>{trust.folder}</pre>
+          <p>
+            {live.ias.find((a) => a.id === trust.start.ia)?.nombre} leerá sus archivos sin preguntar y enviará lo que necesite
+            a su servicio para trabajar. La oficina no volverá a preguntar por esta carpeta.
+          </p>
+          <div className="modal-actions">
+            <button className="secondary" onClick={() => setTrust(null)}>
+              No
+            </button>
+            <button
+              className="primary"
+              autoFocus
+              disabled={busy}
+              onClick={() => {
+                setError('')
+                launch({ ...trust.start, confio: true })
+              }}
+            >
+              <Check />
+              Confío, empezar
+            </button>
+          </div>
+        </div>
       )}
     </Modal>
-  )
-}
-
-/** Quién necesita una respuesta, siempre a la vista encima del equipo. */
-export function Pending({ team, open }: { team: Agent[]; open: (id: string) => void }) {
-  const live = useLive()
-  const waiting = team.filter((a) => live?.agentes[a.id]?.permisos.length)
-  useEffect(() => {
-    const title = document.title.replace(/^\(\d+\) /, '')
-    document.title = (waiting.length ? `(${waiting.length}) ` : '') + title
-  }, [waiting.length])
-  if (!live) return null
-  return (
-    <>
-      {!live.unida && (
-        <p className="problem" role="alert">
-          <CircleAlert size={17} />
-          La oficina está cerrada. Abre Orbita.cmd para que vuelvan a trabajar.
-        </p>
-      )}
-      {waiting.map((a) => (
-        <button key={a.id} className="needs" onClick={() => open(a.id)}>
-          <Hand size={18} />
-          <span>
-            <strong>{a.name} te necesita</strong>
-            {live.agentes[a.id].permisos[0].titulo}
-          </span>
-          <ChevronRight size={17} />
-        </button>
-      ))}
-    </>
   )
 }
 
@@ -394,6 +272,7 @@ export function Ais({ close }: { close: () => void }) {
   const live = useLive()!
   const blank = { id: '', nombre: '', comando: '' }
   const [form, setForm] = useState(blank)
+  const [key, setKey] = useState(false)
   const { error, busy, order } = useOrder()
   const row = (a: Ai) => (
     <li key={a.id}>
@@ -402,6 +281,16 @@ export function Ais({ close }: { close: () => void }) {
         <strong>{a.nombre}</strong>
         <small>{a.lista ? (a.comando ?? 'Lista para trabajar') : a.instalar}</small>
       </div>
+      {a.id === 'nvidia' && (
+        <IconButton label={a.lista ? 'Cambiar la clave de NVIDIA' : 'Poner la clave de NVIDIA'} aria-expanded={key} onClick={() => setKey(!key)}>
+          <KeyRound />
+        </IconButton>
+      )}
+      {a.id === 'nvidia' && a.lista && (
+        <IconButton label="Olvidar la clave de NVIDIA" onClick={() => order(() => ask('DELETE', 'nvidia'))}>
+          <Trash2 />
+        </IconButton>
+      )}
       {a.propia && (
         <>
           <IconButton label={'Editar ' + a.nombre} onClick={() => setForm({ id: a.id, nombre: a.nombre, comando: a.comando! })}>
@@ -415,15 +304,27 @@ export function Ais({ close }: { close: () => void }) {
     </li>
   )
   return (
-    <Modal title="IAs de tu oficina" close={close}>
+    <Modal title="Tu oficina" close={close}>
       <div className="line">
-        <p>Usan la sesión que ya tengas iniciada en este ordenador.</p>
+        <h3>IAs</h3>
         <button className="link" disabled={busy} onClick={() => order(() => ask('POST', 'revisar'))}>
           <RefreshCw size={15} />
           Volver a buscar
         </button>
       </div>
+      <p>Claude y Codex usan la sesión que ya tengas iniciada en este ordenador.</p>
       <ul className="ais">{live.ias.map(row)}</ul>
+      {key && <NvidiaKey live={live} done={() => setKey(false)} />}
+      <Problem text={error} />
+      <h3>Terminales</h3>
+      <Toggle
+        label="Ver mis sesiones de la terminal"
+        active={live.terminales}
+        change={() => !busy && order(() => ask('POST', 'terminales', { conectar: !live.terminales }))}
+      >
+        Las sesiones de Claude Code que abras en una terminal aparecen en la sala y puedes contestarlas desde aquí. Añade un
+        aviso a los ajustes de Claude Code, con copia de seguridad, y se quita con este mismo botón.
+      </Toggle>
       <form
         className="prepare"
         onSubmit={async (e) => {
@@ -458,7 +359,6 @@ export function Ais({ close }: { close: () => void }) {
             </button>
           ))}
         </div>
-        <Problem text={error} />
         <div className="modal-actions">
           {form.id && (
             <button type="button" className="secondary" onClick={() => setForm(blank)}>

@@ -1,8 +1,8 @@
 import { memo, type CSSProperties, type ReactNode } from 'react'
-import { avatars, items, worldInfo, type Agent, type Design, type Piece, type Point } from './model.ts'
+import { avatars, items, nativeLook, worldInfo, type Agent, type Design, type Piece, type Point } from './model.ts'
 import { scene, rooms, friend } from './pixel-assets'
 import parajes from './parajes.json' with { type: 'json' }
-import { crewNow, useLive } from './live'
+import { crewNow, useLive, type Live } from './live'
 import heads from './cabezas.json' with { type: 'json' }
 
 // Each symbol is drawn on the same small pixel grid as the character.
@@ -360,7 +360,21 @@ export function route(a: Agent) {
   const beforeWall = (v - side * u) / 2 < 5
   return { back: 26 * side, rise: -13, side: 58 * side, down: beforeWall ? 27 : -27 }
 }
-export function stroll(d: Design, i: number, animate: boolean, editing = false) {
+/** De la puerta al puesto en dos tramos paralelos al suelo, medidos también en tamaños del personaje. */
+function fromDoor(a: Agent) {
+  const width = artSize(62),
+    height = (width * 1.5 * 56) / 52
+  const at = (u: number, v: number) => ({ x: 43.77 + (u - v) * 2.0771, y: 23.09 + (u + v) * 1.5578 })
+  const row = ((a.y - 23.09) / 1.5578 - (a.x - 43.77) / 2.0771) / 2
+  const gap = (p: { x: number; y: number }) => [((p.x - a.x) / width) * 100 + '%', ((p.y - a.y) / height) * 100 + '%']
+  const [x0, y0] = gap(at(8, 23)),
+    [x1, y1] = gap(at(8, row))
+  return { '--door-x': x0, '--door-y': y0, '--turn-x': x1, '--turn-y': y1 } as CSSProperties
+}
+export function stroll(d: Design, i: number, animate: boolean, editing = false, live: Live | null = null) {
+  const { id } = d.agents[i]
+  const crossing = live?.salen.some((s) => s.id === id) ? ' leaving' : live?.entran.includes(id) ? ' arriving' : ''
+  if (crossing) return { className: ' moving' + crossing, style: fromDoor(d.agents[i]) }
   const path = route(d.agents[i])
   return {
     className: animate ? ' moving' + (editing || d.rest === 1 ? '' : d.rest === 2 ? ' tour' : ' roam') : '',
@@ -390,7 +404,8 @@ export function Room({
   lit?: string
   animate?: boolean
 }) {
-  const now = crewNow(useLive(), d.agents, step).map((m) => m.state)
+  const live = useLive()
+  const now = crewNow(live, d.agents, step).map((m) => m.state)
   const occupied = new Set(crew ? d.agents.filter((_, i) => now[i] === 'working').map((a) => a.desk) : [])
   return (
     <>
@@ -409,7 +424,8 @@ export function Room({
       ))}
       {crew &&
         d.agents.map((a, i) => {
-          const walk = stroll(d, i, animate, editing)
+          const walk = stroll(d, i, animate, editing, live)
+          const helpers = live?.sesiones.find((s) => s.id === a.id)?.ayudantes ?? []
           return (
             <div
               key={a.id}
@@ -420,6 +436,11 @@ export function Room({
               data-move={editing ? a.id : undefined}
             >
               <Sprite agent={a} />
+              {helpers.slice(0, 3).map((h, n) => (
+                <span key={h.id} className="helper">
+                  <Sprite agent={{ ...a, ...nativeLook(d.sky, i + n + 6) }} />
+                </span>
+              ))}
             </div>
           )
         })}

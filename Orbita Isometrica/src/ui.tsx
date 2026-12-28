@@ -1,7 +1,6 @@
 import { Sprite } from './WorldArt'
 import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes } from 'react'
-import { X, Coffee, Hourglass, CircleCheck, CircleDashed, Terminal } from 'lucide-react'
-import { aiName, useLive } from './live'
+import { X, Coffee, Hourglass, CircleCheck } from 'lucide-react'
 import { providerName, type Agent, type Status } from './model.ts'
 
 export function IconButton({
@@ -47,13 +46,9 @@ export function Portrait({ agent, size = 48 }: { agent: Agent; size?: number }) 
   )
 }
 export function Source({ agent }: { agent: Agent }) {
-  const live = useLive()
-  const ia = live?.agentes[agent.id]?.ia
   return (
     <span className="source">
-      {live && ia !== 'claude' ? (
-        ia ? <Terminal aria-hidden="true" /> : <CircleDashed aria-hidden="true" />
-      ) : live || agent.provider === 'claude' ? (
+      {agent.provider === 'claude' ? (
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="#fa976e">
           {Array.from({ length: 12 }, (_, i) => (
             <path key={i} d="M9 1L11 0L10.6 10.5H9.4Z" transform={'rotate(' + i * 30 + ' 10 10)'} />
@@ -67,7 +62,7 @@ export function Source({ agent }: { agent: Agent }) {
           />
         </svg>
       )}
-      {live ? aiName(live, agent.id) : providerName[agent.provider]}
+      {providerName[agent.provider]}
     </span>
   )
 }
