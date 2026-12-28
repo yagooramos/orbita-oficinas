@@ -16,7 +16,9 @@ import {
   Eye,
   FlaskConical,
 } from 'lucide-react'
-import { type Agent, type Preferences, type Status, activity, states, history } from './model.ts'
+import { type Agent, type Preferences, type Status, activity, providerName, states, history } from './model.ts'
+import { aiName, crewNow, useLive } from './live'
+import { Pending } from './Office'
 import { Portrait, Source, EventIcon, IconButton, Modal, Toggle } from './ui'
 
 type Session = { team: Agent[]; step: number; at: number; open: (id: string) => void }
@@ -31,26 +33,35 @@ function Log({
   filter,
   query = '',
 }: Session & { limit?: number; filter?: string; query?: string }) {
-  const events = history(team, step).filter(
+  const live = useLive()
+  const happened = live
+    ? live.actividad.flatMap((ev) => {
+        const agent = team.find((a) => a.id === ev.agente)
+        return agent
+          ? [{ key: ev.id, agent, label: ev.texto, state: ev.estado, when: time(ev.hora, 0), source: aiName(live, agent.id) }]
+          : []
+      })
+    : history(team, step).map((ev) => ({ ...ev, key: ev.age, when: time(at, ev.age), source: ev.agent.provider as string }))
+  const events = happened.filter(
     (ev) =>
       (!filter || ev.agent.id === filter) &&
-      [ev.agent.name, ev.label, ev.agent.provider]
+      [ev.agent.name, ev.label, ev.source]
         .join(' ')
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   )
   return (
     <div className="events">
-      {events.slice(0, limit).map(({ agent, label, age, state }) => (
-        <button className="event" key={age} onClick={() => open(agent.id)} disabled={!!filter}>
+      {events.slice(0, limit).map(({ agent, label, key, when, state }) => (
+        <button className="event" key={key} onClick={() => open(agent.id)} disabled={!!filter}>
           <EventIcon state={state} />
           <span>
             <strong>{agent.name}</strong> {label[0].toLowerCase() + label.slice(1)}
           </span>
-          <time>{time(at, age)}</time>
+          <time>{when}</time>
         </button>
       ))}
-      {!events.length && <p>No hay actividad que coincida con tu búsqueda.</p>}
+      {!events.length && <p>{query ? 'No hay actividad que coincida con tu búsqueda.' : 'Todavía no hay actividad.'}</p>}
     </div>
   )
 }
@@ -63,20 +74,28 @@ export function Badge({ state }: { state: Status }) {
     </span>
   )
 }
-const filters = { all: 'Todos', claude: 'Claude', nvidia: 'NVIDIA', ...states }
 export function Team({
   light,
   viewLog,
   ...session
 }: Session & { light: (id: string) => void; viewLog: () => void }) {
-  const [filter, setFilter] = useState<keyof typeof filters>('all')
+  const live = useLive()
+  const [filter, setFilter] = useState('all')
   const [show, setShow] = useState(false)
   const { team, open, step } = session
+  const now = crewNow(live, team, step)
+  const sourceOf = (a: Agent) => (live ? aiName(live, a.id) : providerName[a.provider])
+  const filters: Record<string, string> = {
+    all: 'Todos',
+    ...Object.fromEntries((live ? team.map(sourceOf) : Object.values(providerName)).map((n) => ['de ' + n, n])),
+    ...states,
+  }
   const list = team
-    .map((a, i) => ({ ...activity(i, step), a }))
-    .filter(({ a, state }) => filter === 'all' || filter === a.provider || filter === state)
+    .map((a, i) => ({ ...now[i], a }))
+    .filter(({ a, state }) => filter === 'all' || filter === 'de ' + sourceOf(a) || filter === state)
   return (
     <div className="team">
+      <Pending team={team} open={open} />
       <div className="line">
         <h2>
           <UsersRound />
@@ -94,7 +113,7 @@ export function Team({
       {show && (
         <div className="filters">
           {Object.keys(filters).map((key) => {
-            const k = key as keyof typeof filters
+            const k = key
             return (
               <button
                 key={k}
@@ -199,15 +218,16 @@ export function ActivityLog({
   ...session
 }: Session & { close: () => void; paused: boolean; toggle: () => void }) {
   const [query, setQuery] = useState('')
+  const live = useLive()
   return (
     <Modal title="Actividad del equipo" close={close}>
-      <div className="line">
+      {!live && <div className="line">
         <p>Eventos de ejemplo</p>
         <button className="link" onClick={toggle}>
           {paused ? <Play size={16} /> : <Pause size={16} />}
           {paused ? 'Reanudar demo' : 'Pausar demo'}
         </button>
-      </div>
+      </div>}
       <label className="search">
         <Search size={17} />
         <input
@@ -263,8 +283,8 @@ export function Demo({ close, toggle, paused }: { close: () => void; toggle: () 
         <Eye /> Solo lectura
       </h3>
       <p>
-        Este prototipo no accede a tus cuentas ni envía órdenes a Claude o NVIDIA. Los cambios de aspecto solo
-        se guardan en este navegador.
+        Esta página suelta no envía órdenes a ninguna IA y los cambios de aspecto solo se guardan en este
+        navegador. Para trabajar de verdad, abre la oficina con Orbita.cmd.
       </p>
       <div className="modal-actions">
         <button

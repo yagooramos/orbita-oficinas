@@ -1,7 +1,8 @@
 import { memo, type CSSProperties, type ReactNode } from 'react'
-import { avatars, items, worldInfo, activity, type Agent, type Design, type Piece, type Point } from './model.ts'
+import { avatars, items, worldInfo, type Agent, type Design, type Piece, type Point } from './model.ts'
 import { scene, rooms, friend } from './pixel-assets'
 import parajes from './parajes.json' with { type: 'json' }
+import { crewNow, useLive } from './live'
 import heads from './cabezas.json' with { type: 'json' }
 
 // Each symbol is drawn on the same small pixel grid as the character.
@@ -389,7 +390,7 @@ export function Room({
   lit?: string
   animate?: boolean
 }) {
-  const now = d.agents.map((_, i) => activity(i, step).state)
+  const now = crewNow(useLive(), d.agents, step).map((m) => m.state)
   const occupied = new Set(crew ? d.agents.filter((_, i) => now[i] === 'working').map((a) => a.desk) : [])
   return (
     <>

@@ -53,6 +53,7 @@ import {
 } from './model.ts'
 import { IconButton, Portrait, Toggle } from './ui'
 import { Base, Scenery, Sprite } from './WorldArt'
+import { useLive } from './live'
 import './editor.css'
 
 const sections = [
@@ -503,6 +504,7 @@ function Pieces({ design, save, selected, pick, notify }: PanelProps) {
 }
 
 function Motion({ design: d, save }: PanelProps) {
+  const live = useLive()
   const set = (change: Partial<Design>) => save({ ...d, ...change })
   return (
     <>
@@ -540,13 +542,14 @@ function Motion({ design: d, save }: PanelProps) {
         </small>
       </label>
       <p>
-        La pausa de la demo y la preferencia de movimiento reducido tienen prioridad sobre estos controles.
+        {live ? 'La preferencia de movimiento reducido tiene prioridad' : 'La pausa de la demo y la preferencia de movimiento reducido tienen prioridad'} sobre estos controles.
       </p>
     </>
   )
 }
 
 function Profiles({ design, save, selected, pick }: PanelProps) {
+  const live = useLive()
   const team = design.agents
   const a = team.find((ag) => ag.id === selected) || team[0]
   // El grupo -1 reúne a los habitantes del paisaje actual.
@@ -594,7 +597,7 @@ function Profiles({ design, save, selected, pick }: PanelProps) {
     <>
       <div>
         <div className="line">
-          <strong>Perfiles de ejemplo</strong>
+          <strong>{live ? 'Agentes' : 'Perfiles de ejemplo'}</strong>
           <span className="ed-count">
             {team.length} / {maxAgents}
           </span>
@@ -690,7 +693,7 @@ function Profiles({ design, save, selected, pick }: PanelProps) {
           onChange={(e) => edit({ role: e.target.value })}
         />
       </label>
-      <div>
+      {!live && <div>
         <strong>Proveedor de ejemplo</strong>
         <div className="ed-segment">
           {(['claude', 'nvidia'] as const).map((provider) => (
@@ -699,7 +702,7 @@ function Profiles({ design, save, selected, pick }: PanelProps) {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
       <label>
         Puesto en la sala
         <select

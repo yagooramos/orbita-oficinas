@@ -12,9 +12,10 @@ import {
   Coffee,
   Hourglass,
 } from 'lucide-react'
-import { activity, states, move, clamp, type Design, type Preferences } from './model.ts'
+import { states, move, clamp, type Design, type Preferences } from './model.ts'
 import { Atmosphere, Place, Room, Scenery, artSize, place, stroll, tallHats } from './WorldArt'
 import { IconButton } from './ui'
+import { crewNow, useLive } from './live'
 
 type StageProps = {
   design: Design
@@ -59,7 +60,7 @@ export default function Stage({
   const drag = useRef<Drag | null>(null),
     stage = useRef<HTMLDivElement>(null)
   const d = preview || design
-  const statesNow = d.agents.map((_, i) => activity(i, step))
+  const statesNow = crewNow(useLive(), d.agents, step)
   const zoomTo = (level: number) => {
     const value = clamp(level, 60, 220)
     setZoom(value)

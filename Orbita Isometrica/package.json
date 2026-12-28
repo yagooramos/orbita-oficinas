@@ -1,14 +1,19 @@
 {
   "name": "orbita-isometrica",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "start": "node servidor/oficina.mjs",
     "build": "tsc --noEmit && node build.mjs",
     "dev": "vite",
-    "test": "node --experimental-strip-types --test tests/*.test.mts",
+    "test": "node --experimental-strip-types --test tests/*.test.mts tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:worlds": "node tests/worlds.mjs",
+    "test:oficina": "node tests/oficina-web.mjs",
     "preview:images": "node tests/preview.mjs",
     "arte": "node arte/dibujar.mjs",
     "arte:animales": "node arte/animales.mjs",

@@ -24,6 +24,9 @@ import './styles.css'
 import './responsive.css'
 import './worlds.css'
 import './collection.css'
+import './office.css'
+import { Ais, Chat } from './Office'
+import { connect, isLive, keep, savedHere, useLive } from './live'
 
 type Tab = 'space' | 'pieces' | 'agents' | 'motion'
 type EditSnapshot = { design: Design; tab: Tab; selected: string }
@@ -32,6 +35,7 @@ const key = 'orbita.iso.v5.',
   former = ['orbita.iso.v4.', 'orbita.iso.v3.']
 function read<T>(id: string, fallback: T, parse: (r: any) => T, adapt = (v: T, _version: number) => v): T {
   try {
+    if (isLive()) return savedHere(id) ? parse(savedHere(id)) : fallback
     const item = localStorage.getItem(key + id)
     if (item) return parse(JSON.parse(item))
     // La primera vez se recupera lo guardado con las versiones anteriores.
@@ -44,6 +48,10 @@ function read<T>(id: string, fallback: T, parse: (r: any) => T, adapt = (v: T, _
 }
 const update = (d: Design, version: number) => refresh(version < 4 ? welcomeNatives(d) : d)
 function write(id: string, value: unknown) {
+  if (isLive()) {
+    keep(id, value)
+    return true
+  }
   try {
     localStorage.setItem(key + id, JSON.stringify(value))
     return true
@@ -52,6 +60,7 @@ function write(id: string, value: unknown) {
   }
 }
 function App() {
+  const live = useLive()
   const [design, setDesign] = useState<Design>(() => read('office', templates[0], designFrom, update))
   const [saved, setSaved] = useState<Design[]>(() => read('library', [], (s) => s.map(designFrom), (list) => list.map(refresh)))
   const [prefs, setPrefs] = useState<Preferences>(() =>
@@ -90,7 +99,7 @@ function App() {
     }, 5000)
   }
   useEffect(() => {
-    if (paused || editing) return
+    if (paused || editing || live) return
     let clock: number
     const refresh = () => {
       window.clearInterval(clock)
@@ -155,7 +164,7 @@ function App() {
     if (!draft) return
     try {
       const clean = designFrom(draft)
-      apply(clean, 'Diseño guardado en este navegador.')
+      apply(clean, live ? 'Diseño guardado.' : 'Diseño guardado en este navegador.')
       finish()
     } catch {
       notify('Comprueba el nombre de la sala y los nombres y roles de los agentes.')
@@ -283,8 +292,8 @@ function App() {
               </nav>
               <div className="actions">
                 <button className="demo" onClick={() => setPage('demo')}>
-                  {paused ? <Pause /> : <FlaskConical />}
-                  <span>{paused ? 'Demo pausada' : 'Modo demo'}</span>
+                  {live ? <span className={'light' + (live.unida ? ' on' : '')} /> : paused ? <Pause /> : <FlaskConical />}
+                  <span>{live ? (live.unida ? 'En marcha' : 'Cerrada') : paused ? 'Demo pausada' : 'Modo demo'}</span>
                 </button>
                 <IconButton label="Ajustes de vista" onClick={() => setPage('settings')}>
                   <Settings />
@@ -344,11 +353,20 @@ function App() {
           </aside>
         )}
       </main>
-      {page === 'profile' && lit && (
+      {page === 'profile' && lit && live && (
+        <Chat
+          agent={design.agents.find((a) => a.id === lit)!}
+          edit={() => startEditing(lit)}
+          close={close}
+          openAis={() => setPage('demo')}
+        />
+      )}
+      {page === 'profile' && lit && !live && (
         <Details {...session} id={lit} edit={() => startEditing(lit)} close={close} />
       )}
       {page === 'activity' && <ActivityLog {...session} close={close} paused={paused} toggle={pauseDemo} />}
-      {page === 'demo' && <Demo close={close} paused={paused} toggle={pauseDemo} />}
+      {page === 'demo' && live && <Ais close={close} />}
+      {page === 'demo' && !live && <Demo close={close} paused={paused} toggle={pauseDemo} />}
       {page === 'settings' && <PreferencesPanel prefs={prefs} change={settings} close={close} />}
       {page === 'discard' && (
         <Modal title="¿Descartar los cambios?" close={close}>
@@ -398,4 +416,4 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+connect().then(() => createRoot(document.getElementById('root')!).render(<App />))

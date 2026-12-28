@@ -38,7 +38,7 @@ export default function Gallery({ design, saved, update, apply, close }: Props) 
     try {
       localStorage.setItem('orbita.iso.favs', JSON.stringify(value))
     } catch {
-      setMessage('No se han podido guardar los favoritos en este navegador.')
+      setMessage('No se han podido guardar los favoritos.')
     }
   }
   const filters = ['Todos', 'Favoritos', 'Naturaleza', 'Océano', 'Fantasía', 'Futuro', 'Mis diseños']
