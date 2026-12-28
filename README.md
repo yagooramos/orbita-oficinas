@@ -6,7 +6,13 @@ Oficinas isométricas en pixel art para ver trabajar a un equipo de agentes de I
 
 ## Empieza por la última
 
-**[Órbita Isométrica](./Orbita%20Isometrica/)** reúne todo lo anterior: 20 mundos, 74 personajes y muebles que puedes mover y girar. Descarga el repositorio y abre `Orbita Isometrica/Órbita Isométrica.html` con doble clic.
+**[Órbita Isométrica](./Orbita%20Isometrica/)** es la que está en funcionamiento. Mandas tareas a tus agentes desde la sala con Claude, Codex u otra IA, en 20 mundos con 74 personajes y muebles que puedes mover.
+
+1. Instala [Node.js](https://nodejs.org) 22 o posterior y una IA de terminal, como Claude Code o Codex. Inicia sesión en ella.
+2. Descarga el repositorio y abre `Orbita Isometrica/Orbita.cmd` con doble clic.
+3. Pulsa un agente y escríbele una tarea.
+
+**[Instrucciones completas](./Orbita%20Isometrica/README.md)**, también para usar otras IAs. Si solo quieres mirar, `Órbita Isométrica.html` es una demo sin IAs.
 
 ![Las 20 salas con su equipo](./Orbita%20Isometrica/vistas/salas.png)
 
@@ -18,13 +24,13 @@ Oficinas isométricas en pixel art para ver trabajar a un equipo de agentes de I
 | 2 | [OficinaNvidia-2](./OficinaNvidia-2/) | Oficina original de NVIDIA |
 | 3 | [Orbita](./Orbita/) | Las dos oficinas combinadas en una sala isométrica con editor |
 | 4 | [Orbita Mundos](./Orbita%20Mundos/) | 20 fondos, bases nuevas y 40 personajes |
-| 5 | [Orbita Isometrica](./Orbita%20Isometrica/) | Los mundos y personajes nuevos en el formato isométrico |
+| 5 | [Orbita Isometrica](./Orbita%20Isometrica/) | Los mundos y personajes nuevos en el formato isométrico, con agentes reales |
 
-El [historial de cambios](../../commits/main) tiene un commit por etapa. Las decisiones de la última están en [el formato isométrico](./docs/superpowers/specs/2026-12-28-orbita-isometrica-design.md), [la integración con el paisaje](./docs/superpowers/specs/2026-12-28-integracion-paisaje-design.md) y [la personalidad de cada sala](./docs/superpowers/specs/2026-12-28-salas-unicas-design.md).
+El [historial de cambios](../../commits/main) tiene un commit por etapa. Las decisiones de la última están en [el formato isométrico](./docs/superpowers/specs/2026-12-28-orbita-isometrica-design.md), [la integración con el paisaje](./docs/superpowers/specs/2026-12-28-integracion-paisaje-design.md), [la personalidad de cada sala](./docs/superpowers/specs/2026-12-28-salas-unicas-design.md) y [la oficina real](./docs/superpowers/specs/2026-12-28-oficina-real-design.md).
 
 ## Privacidad
 
-Las versiones de Órbita son demos sin conexión. Las oficinas 1 y 2 usan las claves de cada persona, que se guardan fuera del repositorio. Aquí no hay ninguna clave real: las que aparecen en las pruebas de la oficina de NVIDIA son inventadas.
+Órbita Isométrica usa la sesión que cada persona tenga iniciada en su IA y guarda las conversaciones en su ordenador, fuera del repositorio. Las etapas 3 y 4 son demos sin conexión. Las oficinas 1 y 2 usan las claves de cada persona, que se guardan fuera del repositorio. Aquí no hay ninguna clave real: las que aparecen en las pruebas de la oficina de NVIDIA son inventadas.
 
 ## Licencias
 
