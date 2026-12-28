@@ -25,12 +25,12 @@ async function painter() {
   page.on('console', (m) => m.type() === 'error' && console.error('página:', m.text().slice(0, 600)))
   await page.route(ORIGIN + '/**', (route) => {
     const name = new URL(route.request().url()).pathname.slice(1)
-    if (!name) return route.fulfill({ contentType: 'text/html', body: '<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module" src="/mundos.js"></script>' })
+    if (!name) return route.fulfill({ contentType: 'text/html', body: '<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script><script type="module" src="/parajes.js"></script>' })
     const file = name.startsWith('three/') ? path.join(three, name.slice(6)) : path.join(here, name)
     return existsSync(file) ? route.fulfill({ contentType: 'text/javascript', body: readFileSync(file) }) : route.fulfill({ status: 404, body: '' })
   })
   await page.goto(ORIGIN + '/')
-  await page.waitForFunction(() => window.listo, null, { timeout: 15000 })
+  await page.waitForFunction(() => window.listo && window.paraje, null, { timeout: 15000 })
   return page
 }
 const file = path.join(root, 'src/mundos.json')

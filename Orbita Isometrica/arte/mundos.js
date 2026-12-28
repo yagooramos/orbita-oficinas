@@ -18,8 +18,8 @@ const back = (step, fn, from = .2) => {
 }
 /** Recorre los dos cantos delanteros. Dentro, +z mira hacia fuera. `deep` es cuánto puede colgar */
 const front = (step, fn) => {
-  for (let i = 0, p = step / 2; p < W; p += step, i++) at(p, 0, D, 0, () => fn(i, Math.min(3, .7 + (W - p) * .5), 'x'))
-  for (let i = 0, p = step / 2; p < D; p += step, i++) at(W, 0, p, PI / 2, () => fn(i, Math.min(3, .7 + (D - p) * .5), 'z'))
+  for (let i = 0, p = step / 2; p < W; p += step, i++) at(p, 0, D, 0, () => fn(i, Math.min(1.1, .7 + (W - p) * .5), 'x'))
+  for (let i = 0, p = step / 2; p < D; p += step, i++) at(W, 0, p, PI / 2, () => fn(i, Math.min(1.1, .7 + (D - p) * .5), 'z'))
 }
 const slab = (c, edge, h = .6) => { box(W / 2, -h, D / 2, W, h - .02, D, c); box(W / 2, -.12, D + .03, W + .1, .13, .1, edge); box(W + .03, -.12, D / 2, .1, .13, D + .1, edge) }
 /** Rocas que asoman por debajo, para que la base parezca una isla */
@@ -180,17 +180,15 @@ M[7] = { // Playa de nácar
   trim: 0x5fe6ff, air: [0xffffff, 0x8aa6b8], glows: [],
   floor: (k, a, b) => {
     dabs(k, a, b, '#f3dca8', ['#f8e6ba', '#ead09a', '#fcefcc', '#e2c48a'], 2600, 2, 8)
-    const shore = (w, c) => { k.fillStyle = c; k.beginPath(); k.moveTo(a, 0); for (let y = 0; y <= b; y += 6) k.lineTo(a - w - Math.sin(y / 34) * 9 - Math.sin(y / 11) * 3, y); for (let x = a - w; x >= 0; x -= 6) k.lineTo(x, b - w - Math.sin(x / 38) * 9 - Math.sin(x / 13) * 3); k.lineTo(0, b); k.lineTo(a, b); k.fill() }
-    shore(56, '#e0c48c'); shore(46, '#ffffff'); shore(40, '#8feaf0'); shore(28, '#4fd0e4'); shore(14, '#2fb4d8')
-    for (let i = 0; i < 40; i++) { k.fillStyle = '#ffffffaa'; k.fillRect(R(0, a), b - R(3, 34), R(8, 26), 2); k.fillRect(a - R(3, 34), R(0, b), 2, R(8, 26)) }
+    for (let i = 0; i < 60; i++) { k.fillStyle = pick(['#ff9f8a', '#fff6de', '#d9b478']); k.fillRect(R(10, a), R(10, b), 5, 3) } k.strokeStyle = '#e2c48a'; k.lineWidth = 2; for (let j = 20; j < b; j += 40) { k.beginPath(); for (let i = 0; i <= a; i += 8) k.lineTo(i, j + Math.sin(i / 30 + j) * 5); k.stroke() }
   },
   walls: () => {
-    slab(0x2f9fc4, 0x7fe6f2)
+    slab(0xd8bc84, 0xf3dca8)
     back(1.9, i => { rock(0, -.15, -.2, R(.6, 1.05), pick([0x9a9088, 0x857c78, 0xb0a698])); if (i % 2) grass(.4, .5, .5, [0x4fae4c, 0x7ccf5a], 9) })
     for (const [x, z, h, l] of [[1.2, 1.2, 4.3, .7], [5.4, .3, 3.3, -.4], [14.6, .2, 3.5, .5], [23, .3, 3.6, -.5], [.3, 7.4, 3.5, .5], [.4, 15.6, 3.7, .5]]) at(x, 0, z, 0, () => palm(h, l))
     at(18.6, 0, .9, -.2, () => { box(0, .1, 0, .16, 2.4, .16, 0x8a5a34); for (const [y, c, s] of [[1.9, 0xff8a5a, .15], [1.4, 0x4fc9d8, -.15]]) box(s, y, .1, 1.7, .4, .08, c) })
   },
-  rim: () => { front(1.6, i => { ball(0, -.4, 0, .62, i % 2 ? 0x4fc6e0 : 0x3fb4d4, .5, 2); ball(R(-.4, .4), -.12, .1, .2, 0xffffff, .4, 1) }) },
+  rim: () => { front(1.05, i => { ball(0, -.42, -.12, .66, i % 2 ? 0xe6cc94 : 0xdcc088, .6, 2); if (i % 5 === 2) rock(.2, -.35, .1, .4, 0xb0a698) }) },
   desk: { top: 0xe0b06a, side: 0xb98446, dark: 0x5a3a24, trim: 0x5fe6ff, legs: 'post', deco: () => { ball(0, .2, 0, .2, 0x7a4a24, 1, 1); cyl(0, .32, 0, .13, .04, 0xfff6e0, .13, 8); rod([.03, .32, 0], [.14, .66, 0], .025, 0xff5a7a); flowers(.12, .22, .06, [0xff5a7a], 1) } }, seat: ['cushion', 0x4fc9d8, 0xb98446], sofa: [0xfff4dc, 0xb98446, 0xff8a5a], low: [0xe0b06a, 0x8a5a34, 0x5fe6ff],
   hito: () => { at(0, .12, 0, .35, () => { for (let i = 0; i < 7; i++) { const t = (i - 3) / 3, w = .95 * (1 - t * t * .72); box(t * 1.75, .12 + t * t * .32, 0, .62, .5, w * 2, i % 2 ? 0x9a5f34 : 0xa96c3c); box(t * 1.75, .6 + t * t * .32, 0, .64, .12, w * 2 + .12, 0xe0b06a) } box(0, .66, 0, .2, 3, .2, 0x7a4a28); for (let i = 0; i < 6; i++) box(.75 - i * .02, 1.25 + i * .36, 0, 1.35 - i * .2, .37, .07, i % 2 ? 0xff7a5a : 0xfff4e4); box(-.35, 3.45, 0, .6, .3, .05, 0x4fc9d8) }); for (const a of [.5, 1.6, 2.6]) rock(Math.cos(a) * 1.7, 0, Math.sin(a) * 1.4, .3, 0xb0a698) },
   grande: () => { palm(3.5, .5); grass(0, .1, .5, [0x4fae4c, 0x7ccf5a], 8) },
@@ -435,3 +433,4 @@ window.build = id => {
 }
 const SOMBRA = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
 window.listo = Object.keys(M).map(Number)
+export { M, W, D, SCALE, FOOT, lights, cut, dispose, front, brick }
