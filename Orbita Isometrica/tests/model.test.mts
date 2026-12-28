@@ -31,6 +31,7 @@ import {
   changeSky,
   dressForWorld,
   welcomeNatives,
+  refresh,
   footing,
   rotate,
   states,
@@ -398,10 +399,10 @@ test('Los archivos de las versiones anteriores se importan', () => {
   assert.throws(() => parseExport(JSON.stringify({ orbita: 2, design: { ...flat, base: 16, sky: 1, agents: team } })))
 })
 
-test('Cada base dispone de las mismas once piezas', () => {
+test('Cada base dispone de las mismas trece piezas', () => {
   for (const base of themes) {
     const own = Object.keys(items).filter((key) => key.startsWith('m' + base + '/'))
-    assert.equal(own.length, 11)
+    assert.equal(own.length, 13)
     assert.ok(own.every((key) => role(key) && items[key].shadow && items[key].label))
   }
 })
@@ -546,4 +547,35 @@ test('El historial reparte la actividad entre todos los perfiles y respeta los c
   assert.deepEqual(new Set(rows.map((r) => r.agent.id)), new Set(team.map((a) => a.id)))
   for (const row of rows) assert.doesNotMatch(row.label, /interfaz|datos|diseño|pruebas/i)
   assert.deepEqual(history([], 0), [])
+})
+
+test('Cada sala tiene su propia distribución y sus muebles no chocan', () => {
+  const plan = (d: Design) =>
+    d.pieces.filter((p) => items[p.key].screens || p.id === 'landmark').map((p) => footing(p).map(Math.round).join())
+  const own = templates.filter((t) => themes.includes(t.base))
+  assert.equal(own.length, 18)
+  for (const [i, a] of own.entries()) {
+    for (const b of own.slice(i + 1)) {
+      const shared = plan(a).filter((spot) => plan(b).includes(spot))
+      assert.ok(shared.length <= 3, a.name + ' y ' + b.name + ' comparten ' + shared.length + ' sitios')
+    }
+    // Las piezas exclusivas de la sala están colocadas, no solo en el catálogo.
+    for (const id of ['landmark', 'corner-1', 'tall-1', 'detail-1', 'bench']) assert.ok(a.pieces.some((p) => p.id === id), id)
+    const big = a.pieces.filter((p) => /^(desk|landmark|corner|tall)/.test(p.id)).map(footing)
+    for (const [n, [x, y]] of big.entries())
+      for (const [u, v] of big.slice(n + 1)) assert.ok(Math.hypot(x - u, y - v) > 2.2, a.name)
+  }
+})
+
+test('Una sala guardada sin retocar estrena distribución y una propia se conserva', () => {
+  const file = JSON.parse(readFileSync('tests/sala-anterior.json', 'utf8'))
+  const old = designFrom(file)
+  assert.ok(!isOriginalLayout(old))
+  const next = refresh(old)
+  assert.ok(isOriginalLayout(next))
+  assert.deepEqual(next.agents.map(({ id, name, avatar }) => [id, name, avatar]), old.agents.map(({ id, name, avatar }) => [id, name, avatar]))
+  assert.deepEqual([next.name, next.sky, next.night], [old.name, old.sky, old.night])
+  assert.deepEqual(refresh(next), next)
+  const mine = move(old, 'landmark', 4, 3)
+  assert.deepEqual(refresh(mine), mine)
 })

@@ -7,6 +7,7 @@ import {
   type Piece,
 } from './art.ts'
 import { extraCharacters } from './extras.ts'
+import planes from './planes.json' with { type: 'json' }
 import { items, anchor, isTurned, role, themed, themes, turnedKey, type Role } from './themes.ts'
 
 export { items }
@@ -232,50 +233,26 @@ const isDesk = (p: Piece) => !!items[p.key].screens?.length
 const facesRight = (p: Piece) => isTurned(p.key) !== !!p.flip
 
 type Slot = [number, number, 1?]
-type Plan = { slots: Slot[]; ready: number; bench: Slot; table: Slot; tall: Slot[]; small: Slot[]; light: Slot[] }
-// Cinco puestos del equipo inicial, cuatro libres y otros que solo aparecen al ampliar el equipo.
-const plans: Plan[] = [
-  {
-    slots: [
-      [9.7, 4.7], [4.9, 9.4, 1], [18.2, 4.7], [10.6, 17], [4.9, 13.4, 1],
-      [13.95, 4.7], [5.4, 4.7], [14.9, 17], [19.2, 17],
-      [22.4, 4.7], [19, 13.2], [8.9, 13, 1], [4.9, 17.3, 1], [8.9, 8.9, 1], [23.3, 14.4],
-    ],
-    ready: 9,
-    bench: [22.7, 8.2],
-    table: [22.4, 11],
-    tall: [[1.9, 18.1], [24.2, 1.9], [24.1, 18]],
-    small: [[7.5, 1.8], [1.9, 6.4], [17, 13.6]],
-    light: [[16, 1.8], [1.9, 11.4], [12.6, 14.6]],
-  },
-  {
-    slots: [
-      [7.4, 4.7], [18.9, 4.7], [4.9, 10.4, 1], [12.8, 17], [18.9, 13],
-      [11.3, 4.7], [4.9, 14.6, 1], [17, 17], [15.1, 4.7],
-      [22.8, 4.7], [8.6, 17], [9, 9.4, 1], [9, 13.4, 1], [21.2, 17], [23, 13.4],
-    ],
-    ready: 9,
-    bench: [22.7, 8.2],
-    table: [22.4, 11],
-    tall: [[24.2, 1.9], [24.1, 18], [2, 18.1]],
-    small: [[21.1, 1.8], [1.9, 7.6], [15.2, 14.3]],
-    light: [[9.3, 1.8], [1.9, 12.5], [17, 1.8]],
-  },
-  {
-    slots: [
-      [4.9, 6, 1], [4.9, 14, 1], [13.4, 4.4], [17.2, 17], [21, 4.4],
-      [4.9, 10, 1], [9.2, 15.4, 1], [17.2, 4.4], [13, 17.4],
-      [9.6, 4.4], [21.4, 17], [19, 12.8], [9, 10.6, 1], [4.9, 17.9, 1], [23.2, 13.4],
-    ],
-    ready: 9,
-    bench: [22.7, 8.4],
-    table: [22.4, 11.2],
-    tall: [[24.2, 1.8], [1.9, 18.1], [24.2, 18.1]],
-    small: [[11.4, 1.7], [1.9, 12], [24.4, 15.6]],
-    light: [[19.1, 1.7], [1.9, 8], [7, 18.3]],
-  },
-]
-const planOf = (base: number) => plans[base % plans.length]
+type Plan = {
+  listos: number
+  mesas: Slot[]
+  hito: Slot
+  banco: Slot
+  velador: Slot
+} & Record<'rincon' | 'grande' | 'chico' | 'luz' | 'detalle', Slot[]>
+// Cada sala tiene su distribución: los puestos ya montados y otros que solo aparecen al ampliar el equipo.
+const plans = planes as unknown as Record<string, Plan>
+// Huecos libres de las dos oficinas originales, que tienen su propio reparto.
+const spare: Record<number, Slot[]> = {
+  17: [
+    [4.9, 6, 1], [4.9, 14, 1], [13.4, 4.4], [17.2, 17], [21, 4.4], [4.9, 10, 1], [9.2, 15.4, 1], [17.2, 4.4],
+    [13, 17.4], [9.6, 4.4], [21.4, 17], [19, 12.8], [9, 10.6, 1], [4.9, 17.9, 1], [23.2, 13.4],
+  ],
+  18: [
+    [9.7, 4.7], [4.9, 9.4, 1], [18.2, 4.7], [10.6, 17], [4.9, 13.4, 1], [13.95, 4.7], [5.4, 4.7], [14.9, 17],
+    [19.2, 17], [22.4, 4.7], [19, 13.2], [8.9, 13, 1], [4.9, 17.3, 1], [8.9, 8.9, 1], [23.3, 14.4],
+  ],
+}
 const deskKey = (base: number, turned: boolean): [string, string] => [
   themed('m0/' + (turned ? 'mesa-girada' : 'mesa'), base),
   themed('m0/' + (turned ? 'silla-girada' : 'silla'), base),
@@ -289,16 +266,21 @@ function workplace(n: number, base: number, [a, b, turned]: Slot): Piece[] {
   ]
 }
 function furnish(base: number): Piece[] {
-  const plan = planOf(base)
-  const one = (id: string, kind: Role, [a, b]: Slot) => place(id, themed('m0/' + kind, base), a, b)
+  const plan = plans[base]
+  const one = (id: string, kind: Role, [a, b, turned]: Slot) =>
+    place(id, themed('m0/' + kind + (turned ? '-girado' : ''), base), a, b)
+  const several = (id: string, kind: 'rincon' | 'grande' | 'chico' | 'luz' | 'detalle') =>
+    plan[kind].map((s, i) => one(id + '-' + (i + 1), kind, s))
   return [
-    ...plan.slots.slice(0, plan.ready).flatMap((slot, i) => workplace(i + 1, base, slot)),
-    one('landmark', 'hito', [13, 11]),
-    one('bench', 'banco', plan.bench),
-    one('lounge-table', 'velador', plan.table),
-    ...plan.tall.map((s, i) => one('tall-' + (i + 1), 'grande', s)),
-    ...plan.small.map((s, i) => one('small-' + (i + 1), 'chico', s)),
-    ...plan.light.map((s, i) => one('light-' + (i + 1), 'luz', s)),
+    ...plan.mesas.slice(0, plan.listos).flatMap((slot, i) => workplace(i + 1, base, slot)),
+    one('landmark', 'hito', plan.hito),
+    one('bench', 'banco', plan.banco),
+    one('lounge-table', 'velador', plan.velador),
+    ...several('corner', 'rincon'),
+    ...several('tall', 'grande'),
+    ...several('small', 'chico'),
+    ...several('light', 'luz'),
+    ...several('detail', 'detalle'),
   ]
 }
 
@@ -315,11 +297,13 @@ export function atDesk(a: Agent, p?: Piece): Agent {
   }
 }
 function onBench(a: Agent, p: Piece): Agent {
+  const right = facesRight(p)
+  const [u, v] = footing(p)
   return {
     ...a,
-    ...floor(p.x + (facesRight(p) ? 0.52 : -0.52), p.y - 5),
+    ...floor(EDGE_X + (u - v) * STEP_X + (right ? 0.73 : -0.73), EDGE_Y + (u + v) * STEP_Y - 0.38),
     z: p.z + 0.5,
-    face: facesRight(p) ? 'front-right' : 'front-left',
+    face: right ? 'front-right' : 'front-left',
     desk: undefined,
   }
 }
@@ -330,7 +314,7 @@ export function openDesks(d: Design, agentId?: string) {
 function addWorkplace(d: Design): Design {
   if (d.pieces.length + 2 > limit) return d
   const taken = d.pieces.filter((p) => items[p.key].h > 30 && p.key !== 'extra/rug')
-  const slot = planOf(d.base).slots.find(([a, b]) =>
+  const slot = (spare[d.base] ?? plans[d.base].mesas).find(([a, b]) =>
     taken.every((p) => {
       const [x, y] = footing(p)
       return Math.hypot(x - a, y - b) > (isDesk(p) ? 3 : p.id === 'landmark' ? 3.4 : items[p.key].w > 60 ? 2.9 : 1.7)
@@ -394,6 +378,22 @@ export const dressForWorld = (d: Design): Design => ({
   ...d,
   agents: d.agents.map((a, i) => ({ ...a, ...nativeLook(d.sky, i), tone: i < 10 ? 0 : 60 })),
 })
+// Huella de las salas anteriores, que compartían tres distribuciones. La placa no ha cambiado.
+const former = [
+  'arkjcs', '9tamur', '1hrb86t', 'ytiqfn', 'mi6x5r', '1dahni6', '63brym', 'e90z18', '1hzg515', '1i8bxpw',
+  'avzijr', 'focudj', 'wjzb9', 'kde67m', '13dk6q8', 'ta7ff1', 'o9h96b', 'zj52l8', '', '1a8hwjl',
+]
+/** Una sala guardada sin retocar pasa a la distribución nueva de su base. Las propias se quedan como están. */
+export function refresh(d: Design): Design {
+  const added = d.base === 17 ? 17 : 9
+  let hash = 2166136261
+  const own = d.pieces.filter((p) => !(Number(/^(?:desk|chair)-(\d+)$/.exec(p.id)?.[1] ?? 0) > added))
+  for (const c of own.map((p) => [p.id, p.key, p.x, p.y].join()).join())
+    hash = Math.imul(hash ^ c.charCodeAt(0), 16777619) >>> 0
+  if (hash.toString(36) !== former[d.base]) return d
+  const { pieces, agents } = seatTeam(templates[d.base], d)
+  return { ...d, pieces, agents }
+}
 /** Pone al día una sala guardada antes de que cada mundo tuviera sus habitantes. */
 export const welcomeNatives = (d: Design): Design => ({ ...d, agents: acclimatize(d.agents, formerCrew, d.sky) })
 // La estación mezcla mobiliario de las dos oficinas originales y la placa conserva el suyo.
@@ -417,33 +417,27 @@ const layoutsMixed = layouts.claude
         'chair-7',
         'stool-2',
         'crates',
+        'plant-2',
+        'plant-3',
+        'plant-5',
       ].includes(p.id),
   )
   .map((p) => {
     if (['desk-4', 'desk-5', 'chair-4', 'chair-5', 'desk-6', 'chair-6', 'desk-2', 'chair-2'].includes(p.id))
       return layouts.nvidia.find((q) => q.id === p.id)!
     const variants: Record<string, string> = {
-      'plant-1': 'extra/plant',
-      'plant-2': 'extra/cherry',
-      'plant-3': 'extra/plant',
-      'plant-5': 'extra/plant',
+      'plant-1': 'extra/lamp',
       coffee: 'claude/coffee-on',
       'sleep-pod': 'extra/arcade',
     }
     return { ...p, key: variants[p.id] || p.key }
   })
-const deco = (key: string, x: number, y: number, z: number): Piece => ({
-  id: 'new-' + x,
-  key: 'extra/' + key,
-  x,
-  y,
-  z,
-})
 const station = [
   ...layoutsMixed,
-  deco('plant', 11, 54, 23),
-  deco('cherry', 48, 33, 1),
-  deco('plant', 60, 39, 2),
+  place('telescope', 'm17/grande', 2, 7.4),
+  place('satellite', 'm17/rincon', 2.6, 18.4),
+  place('meteor-1', 'm17/detalle', 9, 1.6),
+  place('meteor-2', 'm17/detalle', 17.6, 18.8),
 ]
 const originalSeats = ['spot-13', 'spot-4', 'spot-1', 'spot-6', 'spot-16', 'deck-11']
 function originalCrew(pieces: Piece[], world: number): Agent[] {

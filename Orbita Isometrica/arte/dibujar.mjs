@@ -35,6 +35,7 @@ async function painter() {
 }
 const file = path.join(root, 'src/mundos.json')
 const catalog = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : {}
+const planes = JSON.parse(await readFile(path.join(root, 'src/planes.json'), 'utf8'))
 const first = await painter()
 const all = await first.evaluate(() => window.listo)
 const wanted = process.argv.slice(2).map(Number).filter((n) => all.includes(n))
@@ -42,7 +43,7 @@ const queue = wanted.length ? wanted : [...all]
 async function work(page) {
   while (queue.length) {
     const id = queue.shift(), start = Date.now()
-    const { images, sprites } = await page.evaluate((i) => window.build(i), id)
+    const { images, sprites } = await page.evaluate(([i, plan]) => window.build(i, plan), [id, planes[id]])
     for (const [name, url] of Object.entries(images)) {
       const raw = Buffer.from(url.split(',')[1], 'base64'), room = name === 'dia' || name === 'noche'
       await sharp(raw).png({ palette: true, colours: room ? 160 : name.endsWith('sombra') ? 8 : 96, dither: 0, effort: 8 }).toFile(path.join(out, `m${id}-${name}.png`))

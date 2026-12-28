@@ -13,7 +13,7 @@ import {
   FlaskConical,
   Pause,
 } from 'lucide-react'
-import { designFrom, welcomeNatives, defaults, templates, move, type Preferences, type Design } from './model.ts'
+import { designFrom, refresh, welcomeNatives, defaults, templates, move, type Preferences, type Design } from './model.ts'
 import { Logo, IconButton, Modal } from './ui'
 import { Team, ActivityLog, PreferencesPanel, Demo, Details } from './Panels'
 import Gallery from './Gallery'
@@ -28,18 +28,21 @@ import './collection.css'
 type Tab = 'space' | 'pieces' | 'agents' | 'motion'
 type EditSnapshot = { design: Design; tab: Tab; selected: string }
 type Page = 'team' | 'activity' | 'settings' | 'demo' | 'profile' | 'gallery' | 'discard'
-const key = 'orbita.iso.v4.',
-  before = 'orbita.iso.v3.'
-function read<T>(id: string, fallback: T, parse: (r: any) => T, adapt = (v: T) => v): T {
+const key = 'orbita.iso.v5.',
+  former = ['orbita.iso.v4.', 'orbita.iso.v3.']
+function read<T>(id: string, fallback: T, parse: (r: any) => T, adapt = (v: T, _version: number) => v): T {
   try {
     const item = localStorage.getItem(key + id)
     if (item) return parse(JSON.parse(item))
-    // La primera vez se recupera lo guardado con la versión anterior.
-    const old = localStorage.getItem(before + id)
-    if (old) return adapt(parse(JSON.parse(old)))
+    // La primera vez se recupera lo guardado con las versiones anteriores.
+    for (const [i, before] of former.entries()) {
+      const old = localStorage.getItem(before + id)
+      if (old) return adapt(parse(JSON.parse(old)), 4 - i)
+    }
   } catch {}
   return fallback
 }
+const update = (d: Design, version: number) => refresh(version < 4 ? welcomeNatives(d) : d)
 function write(id: string, value: unknown) {
   try {
     localStorage.setItem(key + id, JSON.stringify(value))
@@ -49,8 +52,8 @@ function write(id: string, value: unknown) {
   }
 }
 function App() {
-  const [design, setDesign] = useState<Design>(() => read('office', templates[0], designFrom, welcomeNatives))
-  const [saved, setSaved] = useState<Design[]>(() => read('library', [], (s) => s.map(designFrom)))
+  const [design, setDesign] = useState<Design>(() => read('office', templates[0], designFrom, update))
+  const [saved, setSaved] = useState<Design[]>(() => read('library', [], (s) => s.map(designFrom), (list) => list.map(refresh)))
   const [prefs, setPrefs] = useState<Preferences>(() =>
     read(
       'prefs',

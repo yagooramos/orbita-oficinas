@@ -17,7 +17,7 @@ page.on('request', (req) => {
 const $ = (sel) => page.locator(sel)
 const click = (name) => page.getByRole('button', { name, exact: true }).click()
 const esc = () => page.keyboard.press('Escape')
-const getDesign = () => page.evaluate(() => JSON.parse(localStorage.getItem('orbita.iso.v4.office')))
+const getDesign = () => page.evaluate(() => JSON.parse(localStorage.getItem('orbita.iso.v5.office')))
 const snap = async (name) => page.screenshot({ path: 'qa/' + name + '.png', fullPage: true })
 async function audit(view) {
   await page.evaluate(async () => document.fonts.ready)
@@ -133,7 +133,7 @@ try {
   assert.notEqual(await table.getAttribute('src'), drawn)
   await click('Girar')
   assert.equal(await table.getAttribute('src'), drawn)
-  const tree = $('.scene .piece[data-move="tall-2"]')
+  const tree = $('.scene .piece[data-move="tall-1"]')
   const r = await tree.boundingBox()
   const tx = r.x + r.width * 0.5,
     ty = r.y + r.height * 0.4

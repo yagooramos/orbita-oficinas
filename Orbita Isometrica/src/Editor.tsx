@@ -353,6 +353,8 @@ function Position({ design, save, target }: Pick<PanelProps, 'design' | 'save'> 
   )
 }
 
+// Piezas nuevas que se suman a los muebles de las dos oficinas originales.
+const added: Record<string, string> = { claude: 'm17/', nvidia: 'm18/' }
 function Pieces({ design, save, selected, pick, notify }: PanelProps) {
   const [collection, setCollection] = useState('')
   const theme = design.base === 17 ? 'claude' : design.base === 18 ? 'nvidia' : 'm' + design.base
@@ -368,8 +370,8 @@ function Pieces({ design, save, selected, pick, notify }: PanelProps) {
     const point = from
       ? floor(from.x + 5, from.y + 4)
       : floor(61 + (count % 3) * 5, 65 + (Math.floor(count / 3) % 3) * 4)
-    const added: Piece = { id, key, ...(from?.flip ? { flip: true } : {}), z: from?.z ?? (key === 'extra/rug' ? 0 : 55), ...point }
-    save({ ...design, pieces: [...pieces, added] })
+    const next: Piece = { id, key, ...(from?.flip ? { flip: true } : {}), z: from?.z ?? (key === 'extra/rug' ? 0 : 55), ...point }
+    save({ ...design, pieces: [...pieces, next] })
     pick(id)
     notify('Has añadido «' + items[key].label + '».')
   }
@@ -463,7 +465,7 @@ function Pieces({ design, save, selected, pick, notify }: PanelProps) {
         {full && <small>Quita algún mueble para añadir otro.</small>}
         <div className="ed-items">
           {Object.entries(items)
-            .filter(([key]) => key.startsWith(source + '/'))
+            .filter(([key]) => key.startsWith(source + '/') || key.startsWith(added[source] ?? '-'))
             .map(([key, item]) => (
               <button
                 key={key}
