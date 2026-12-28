@@ -1,20 +1,21 @@
 # Órbita Isométrica
 
-Una oficina en pixel art donde trabajan tus agentes de IA. Pulsas un agente, le escribes una tarea y lo ves teclear, esperar tu respuesta o descansar cuando termina. Funciona con **Claude**, **Codex** y cualquier otra IA que se use desde la terminal.
+Una oficina en pixel art donde trabajan tus agentes de IA. Abres una sesión en una carpeta y un personaje entra por la puerta, se sienta y se pone con ello. Lo ves teclear, levantar un globo cuando te necesita y dormirse cuando acaba. Funciona con **Claude**, **Codex**, los modelos de **NVIDIA** y cualquier otra IA que se use desde la terminal.
 
-![Nova pide permiso para ejecutar un comando](./vistas/oficina-real.png)
+![Cuatro sesiones: una pide permiso y otra tiene una pregunta](./vistas/oficina-real.png)
 
 [Las 20 salas](./vistas/salas.png) · [Galería de mundos](./vistas/mundos.png) · [Los 40 personajes](./vistas/personajes.png) · [Editor de muebles](./vistas/muebles.png) · [16 agentes](./vistas/dieciseis-agentes.png) · [Móvil](./vistas/movil.png)
 
 ## Ponla en marcha
 
-**Necesitas** [Node.js](https://nodejs.org) 22 o posterior y al menos una IA instalada, con la sesión iniciada:
+**Necesitas** [Node.js](https://nodejs.org) 22 o posterior y al menos una IA:
 
-| IA | Instalarla | Iniciar sesión |
-| --- | --- | --- |
-| [Claude Code](https://code.claude.com/docs) | `npm install -g @anthropic-ai/claude-code` | Ejecuta `claude` una vez |
-| [Codex](https://developers.openai.com/codex/cli) | `npm install -g @openai/codex` | Ejecuta `codex` una vez |
-| Otra | Como indique su web | [Añádela por su comando](#usar-otra-ia) |
+| IA | Prepararla |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs) | `npm install -g @anthropic-ai/claude-code`, y ejecuta `claude` una vez para iniciar sesión |
+| [Codex](https://developers.openai.com/codex/cli) | `npm install -g @openai/codex`, y ejecuta `codex` una vez para iniciar sesión |
+| [NVIDIA](https://build.nvidia.com) | Sin instalar nada: consigue tu clave gratis en su web y pégala en la oficina |
+| Otra | Como indique su web. Después [añádela por su comando](#usar-otra-ia) |
 
 1. En GitHub, pulsa **Code → Download ZIP** y descomprímelo.
 2. Entra en `Orbita Isometrica` y abre la oficina:
@@ -22,28 +23,53 @@ Una oficina en pixel art donde trabajan tus agentes de IA. Pulsas un agente, le 
    - **Mac o Linux:** `npm start` en una terminal dentro de esa carpeta. No se ha probado en esos sistemas.
 3. Se abre la sala en el navegador. Deja abierta la ventana negra mientras trabajen tus agentes: al cerrarla, se cierra la oficina.
 
-No hace falta `npm install`. Si vuelves a abrir `Orbita.cmd` con la oficina en marcha, te lleva a la misma.
+No hace falta `npm install`. Si vuelves a abrir `Orbita.cmd` con la oficina en marcha, te lleva a la misma. **Para actualizarla**, cierra antes la ventana negra.
 
-## Da la primera tarea
+## Abre una sesión
 
-1. Pulsa un agente.
-2. Elige su IA, su carpeta de trabajo y qué puede hacer.
-3. Escribe la tarea y pulsa **Enviar**.
+1. Pulsa **Nueva sesión**.
+2. Elige la IA y la carpeta del proyecto, y escribe la tarea.
+3. Pulsa **Empezar**. La primera vez en cada carpeta te pregunta si confías en ella.
 
-| Permiso | Claude | Codex | Otra IA |
-| --- | --- | --- | --- |
-| **Solo leer** | No tiene herramientas para cambiar archivos. Pregunta antes de mirar fuera de su carpeta | Windows, Mac o Linux le impiden escribir | Depende de su comando |
-| **Cambiar archivos** | Modifica su carpeta y pregunta antes de ejecutar comandos | Trabaja dentro de su carpeta, sin preguntar | Depende de su comando |
+El personaje lleva el nombre de la carpeta. Púlsalo para ver su conversación a la derecha: lo que va diciendo, los archivos y comandos que usa, y una caja para seguir escribiéndole. Si está ocupado, lo que escribas espera su turno. **Parar** corta la tarea y **Despedir** cierra la sesión.
 
-Cuando un agente pide permiso, levanta un aviso en la sala con lo que quiere hacer, entero. **Permitir una vez** vale solo para esa vez. Las reglas que ya tengas en Claude Code también cuentan: lo que allí permitas siempre, aquí no se pregunta.
+En **Nueva sesión → Conversaciones recientes** retomas cualquier conversación, también las que empezaste en la terminal con Claude Code.
 
-Cada agente recuerda su conversación, también al día siguiente. Si cambias su IA o su carpeta, empieza sin recuerdos.
+### Cuando te necesita
+
+| Globo | Qué pasa |
+| --- | --- |
+| `!` | Pide permiso. Ves el comando o el cambio entero antes de decidir |
+| `?` | Tiene una pregunta con opciones. También puedes escribir otra respuesta |
+| `? plan` | Ha preparado un plan. Lo apruebas o le dices qué cambiar |
+| `⏳` | Espera su turno porque NVIDIA limita las peticiones por minuto |
+| `✕` | Se ha detenido. Entra para ver por qué y retomarlo |
+
+Las peticiones aparecen también abajo a la derecha, así que puedes contestar sin abrir la conversación.
+
+### Cuánto hace sin preguntar
+
+| Modo | Qué hace | IAs |
+| --- | --- | --- |
+| **Preguntar** | Pide permiso antes de cambiar archivos o ejecutar comandos | Claude, NVIDIA |
+| **Aceptar ediciones** | Cambia archivos de su carpeta sin preguntar | Claude, NVIDIA, Codex |
+| **Planificar** | Mira y prepara un plan. No cambia nada hasta que lo apruebes | Claude, NVIDIA |
+| **Automático** | Claude decide qué es seguro y solo pregunta lo dudoso | Claude |
+| **Solo leer** | Mira y responde. El propio Codex se encarga de que no pueda escribir | Codex |
+
+Cada sesión nueva empieza en el modo más prudente. Codex no pregunta: trabaja dentro de lo que permite su modo. Las reglas que ya tengas en Claude Code también cuentan: lo que allí permitas siempre, aquí no se pregunta.
 
 **El uso cuenta en tu cuenta.** Cada tarea gasta el mismo límite o saldo que si la escribieras en la terminal.
 
+## Ver también tus terminales
+
+Pulsa **En marcha**, arriba a la derecha, y activa **Ver mis sesiones de la terminal**. Las sesiones de Claude Code que abras a partir de entonces en cualquier terminal entran en la sala y puedes contestar desde aquí lo que pidan. **Traer una copia aquí** sigue esa conversación en la oficina sin tocar la de la terminal.
+
+Ese botón añade un aviso a los ajustes de Claude Code (`.claude/settings.json`), guarda antes una copia del archivo y no cambia nada más. Desactívalo para quitarlo. Hazlo antes de borrar o mover la oficina.
+
 ## Usar otra IA
 
-Sirve cualquier programa que reciba un texto y escriba la respuesta. Pulsa **En marcha**, arriba a la derecha, y añade su nombre y su comando:
+Sirve cualquier programa que reciba un texto y escriba la respuesta. Pulsa **En marcha** y añade su nombre y su comando:
 
 | IA | Comando |
 | --- | --- |
@@ -51,7 +77,7 @@ Sirve cualquier programa que reciba un texto y escriba la respuesta. Pulsa **En 
 | [OpenCode](https://opencode.ai/docs/cli/) | `opencode run {tarea}` |
 | [Ollama](https://docs.ollama.com/cli), sin Internet | `ollama run llama3.2` |
 
-Estos tres comandos salen de su documentación y no se han probado con Órbita. Claude y Codex son los que vienen preparados.
+Estos tres comandos salen de su documentación y no se han probado con Órbita. Claude, Codex y NVIDIA son los que vienen preparados.
 
 - `{tarea}` es el sitio donde va tu mensaje. Si no lo pones, se envía por la entrada del programa.
 - Si la ruta tiene espacios, ponla entre comillas: `"C:\Mis programas\ia.exe" {tarea}`.
@@ -66,24 +92,27 @@ Si ya usas Claude Code, Codex u otra parecida, pégale esto:
 ```text
 Descarga https://github.com/yagooramos/orbita-oficinas y lee "Orbita Isometrica/README.md".
 Comprueba que tengo Node.js 22 o posterior y una IA de terminal con la sesión iniciada.
-Dime qué falta antes de instalar nada. Después abre la oficina y explícame cómo dar la primera tarea.
+Dime qué falta antes de instalar nada. Después abre la oficina y explícame cómo abrir la primera sesión.
 No me pidas claves ni las escribas en ningún archivo.
 ```
 
 ## Privacidad
 
 - La oficina solo se puede abrir desde tu ordenador, y solo después de abrir `Orbita.cmd`. Otras webs no pueden darle órdenes.
-- Las conversaciones, la sala y los ajustes se guardan en la carpeta `.orbita` de tu usuario, fuera del proyecto. No se suben a GitHub.
-- Órbita no pide ni guarda claves de ninguna IA. Lo que escribes a un agente sí llega a la empresa de esa IA, igual que en la terminal.
-- Para borrar todo, cierra la oficina y elimina `.orbita`. Los archivos que hayan creado los agentes están en la carpeta que elegiste.
+- La sala, los ajustes y las conversaciones de Codex, NVIDIA y otras IAs se guardan en la carpeta `.orbita` de tu usuario, fuera del proyecto. Las de Claude las guarda Claude Code donde siempre. Nada de eso se sube a GitHub.
+- La única clave que guarda es la de NVIDIA, si la pones: en `.orbita/nvidia.key`, sin cifrar, y solo la envía a NVIDIA. La papelera junto a NVIDIA la borra.
+- Lo que escribes a un agente, y los archivos que lee para ayudarte, llegan a la empresa de esa IA, igual que en la terminal.
+- Para borrar todo, desactiva las terminales, cierra la oficina y elimina `.orbita`. Los archivos que hayan creado los agentes están en la carpeta que elegiste.
 
 ## Si algo falla
 
 | Qué ves | Qué hacer |
 | --- | --- |
 | Windows avisa de que el archivo viene de Internet | Pulsa **Más información → Ejecutar de todas formas** |
-| «No encontrada» junto a una IA | Comprueba que se abre desde una terminal y pulsa **Volver a buscar**. Si acabas de instalarla, cierra y abre la oficina |
-| Un mensaje de límite de uso | Es de tu cuenta de esa IA. Espera a la hora que indica o dale otra IA al agente |
+| La sala dice **Modo demo** tras actualizar | Sigue abierta la versión anterior. Cierra la ventana negra y abre `Orbita.cmd` |
+| «No encontrada» junto a una IA | Comprueba que se abre desde una terminal y pulsa **En marcha → Volver a buscar**. Si acabas de instalarla, cierra y abre la oficina |
+| Un mensaje de límite de uso | Es de tu cuenta de esa IA. Espera a la hora que indica o abre otra sesión con otra IA |
+| Un modelo de NVIDIA «no contesta ahora» | Prueba con otro. Los que no responden salen al final de la lista |
 | Pide iniciar sesión | Abre esa IA una vez en una terminal e inicia sesión |
 | «Tu oficina está cerrada con llave» | Entra con `Orbita.cmd`, no escribiendo la dirección |
 | «Es una carpeta demasiado amplia» | Elige la carpeta de un proyecto, no todo el disco ni tu carpeta personal |
@@ -113,7 +142,7 @@ Al cambiar de fondo o de mundo, el equipo se adapta y conserva nombres, tareas y
 - **Mundos.** Mira tu equipo en cada mundo con la vista previa y pulsa **Usar mundo**. El corazón guarda favoritos.
 - **Personalizar → Espacio.** Combina 20 fondos con 20 bases, cambia el tono, elige día o noche o usa tu propia imagen. Si no has tocado los muebles, cada base trae su distribución. Si ya los has colocado a tu gusto, se quedan en su sitio y cambian de estilo.
 - **Personalizar → Muebles.** Arrastra cualquier pieza, muévela con las flechas, gírala, duplícala o quítala. Al mover o girar una mesa van con ella la silla y el agente. Hay 13 piezas por cada mundo nuevo, además de las de Claude, NVIDIA y Órbita. **Recuperar la distribución original** deshace la colocación.
-- **Personalizar → Agentes.** Hasta 16 perfiles, con 40 animales y criaturas, los 34 personajes anteriores y 14 accesorios. **De este mundo** muestra los habitantes del paisaje y **Adaptar el equipo a este mundo** viste a todos, también a los elegidos a mano. Si faltan mesas, se monta un puesto nuevo mientras quede sitio.
+- **Personalizar → Agentes.** Quién se sienta en cada puesto: la primera sesión usa el primer perfil, y así. Hasta 16 perfiles, con 40 animales y criaturas, los 34 personajes anteriores y 14 accesorios. **De este mundo** muestra los habitantes del paisaje y **Adaptar el equipo a este mundo** viste a todos, también a los elegidos a mano. Si faltan mesas, se monta un puesto nuevo mientras quede sitio.
 - **Personalizar → Ambiente.** Clima, destellos, animaciones y qué hacen los agentes en las pausas.
 
 **Ctrl+Z** deshace en el editor y **Ctrl+Mayús+Z** rehace. **Escape** cierra diálogos y la vista ampliada.
@@ -139,7 +168,7 @@ npm run build
 
 | Orden | Qué comprueba |
 | --- | --- |
-| `npm test` | La sala, y el programa local: permisos, límites, memoria y quién puede entrar |
+| `npm test` | La sala, y el programa local: sesiones, permisos, terminales, NVIDIA y quién puede entrar |
 | `npm run test:browser` | Recorrido completo de escritorio, guardado, anchuras y accesibilidad con axe-core |
 | `npm run test:movil` | Uso táctil emulado, animaciones, movimiento reducido y demo |
 | `npm run test:oficina` | La oficina real en el navegador, con IAs simuladas que no gastan uso |
@@ -156,9 +185,12 @@ Un programa de Node sin dependencias sirve la página y abre cada IA por su lín
 | --- | --- |
 | [servidor/oficina.mjs](./servidor/oficina.mjs) | Lo que arranca `Orbita.cmd` |
 | [servidor/servidor.mjs](./servidor/servidor.mjs) | La página, sus órdenes y quién puede entrar |
-| [servidor/equipo.mjs](./servidor/equipo.mjs) | Estado, conversación, carpeta y permisos de cada agente |
-| [servidor/ias.mjs](./servidor/ias.mjs) | Cómo se habla con Claude, Codex y los comandos propios |
-| [src/Office.tsx](./src/Office.tsx) | Las pantallas de conversación, permisos e IAs |
+| [servidor/sala.mjs](./servidor/sala.mjs) | Lo que pasa en la sala: sesiones, peticiones y actividad |
+| [servidor/sesiones.mjs](./servidor/sesiones.mjs) | Abrir, retomar, parar y cerrar una sesión, y sus modos |
+| [servidor/ias/](./servidor/ias/) | Cómo se habla con cada IA. Todas cuentan lo que hacen igual que Claude Code |
+| [servidor/gancho.mjs](./servidor/gancho.mjs) | El aviso que ejecutan las terminales conectadas |
+| [src/live.ts](./src/live.ts) · [src/talk.ts](./src/talk.ts) | Lo que la página sabe de la oficina y de la conversación abierta |
+| [src/Conversation.tsx](./src/Conversation.tsx) · [src/Requests.tsx](./src/Requests.tsx) · [src/Office.tsx](./src/Office.tsx) | La conversación, las peticiones y la ventana de nueva sesión |
 
 ### Cómo se dibuja
 
@@ -179,5 +211,7 @@ Las bases y los muebles nuevos se modelan en 3D y se fotografían en pixel art c
 Solo hay que ejecutarlos si cambias los dibujos: las imágenes ya están incluidas.
 
 ## Créditos
+
+La forma de trabajar (sesiones, permisos, terminales y agente de NVIDIA) viene de Claude Office, de W17ant. Está detallado en [NOTICE.md](./NOTICE.md).
 
 Órbita Isométrica une la sala de [Órbita](../Orbita/) con los mundos y personajes de [Órbita Mundos](../Orbita%20Mundos/). Los fondos y las láminas de personajes proceden de [Órbita Mundos](../Orbita%20Mundos/ILUSTRACIONES.md). Los recursos y el generador de las oficinas originales conservan sus licencias y avisos en [Claude](./public/art/claude/) y [NVIDIA](./public/art/nvidia/).
