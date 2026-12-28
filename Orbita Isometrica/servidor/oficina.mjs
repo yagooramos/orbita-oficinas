@@ -42,7 +42,7 @@ if (anterior?.puerto) {
   } catch {}
 }
 
-const { servidor, equipo, codigo } = crearServidor({ datos, pagina })
+const { servidor, sala, codigo } = crearServidor({ datos, pagina })
 const primero = Number(process.env.ORBITA_PUERTO) || 4317
 let puerto = primero
 servidor.on('error', (e) => {
@@ -51,14 +51,14 @@ servidor.on('error', (e) => {
 })
 servidor.listen(puerto, '127.0.0.1', () => {
   datos.escribir('abierta.json', { puerto })
-  const listas = equipo.estado().ias.filter((i) => i.lista).map((i) => i.nombre)
+  const listas = sala.estado().ias.filter((i) => i.lista).map((i) => i.nombre)
   console.log('\n  Órbita está abierta. Deja esta ventana abierta mientras trabajan tus agentes.')
   console.log('  Para cerrar la oficina, cierra esta ventana.\n')
-  console.log('  IAs encontradas: ' + (listas.join(', ') || 'ninguna. Instala Claude Code o Codex, o añade la tuya desde la sala.') + '\n')
+  console.log('  IAs encontradas: ' + (listas.join(', ') || 'ninguna. Instala Claude Code o Codex, pega tu clave de NVIDIA o añade la tuya desde la sala.') + '\n')
   mostrar(puerto, codigo())
 })
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'])
   process.on(s, () => {
-    equipo.cerrar()
+    sala.cerrar()
     setTimeout(() => process.exit(0), 600)
   })
