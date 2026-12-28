@@ -1,0 +1,67 @@
+.cosmos,
+.cosmos > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cosmos {
+  overflow: hidden;
+  background: #0c0f23;
+}
+.cosmos > canvas {
+  image-rendering: pixelated;
+}
+.cosmos > i {
+  --dot: clamp(1px, 0.14vw, 3px);
+  position: absolute;
+  left: 15%;
+  top: 21%;
+  width: var(--dot);
+  height: var(--dot);
+  background: #fff;
+  box-shadow:
+    var(--dot) 0 #d9e3ffba,
+    calc(-1 * var(--dot)) 0 #d9e3ffba,
+    0 var(--dot) #d9e3ffba,
+    0 calc(-1 * var(--dot)) #d9e3ffba,
+    0 calc(2 * var(--dot)) #9dbeff75,
+    0 calc(-2 * var(--dot)) #9dbeff75;
+  animation: cosmos-glint 5s ease-in-out infinite;
+}
+.cosmos > i:nth-of-type(2) {
+  left: 32%;
+  top: 12%;
+  animation-delay: -2s;
+}
+.cosmos > i:nth-of-type(3) {
+  left: 95%;
+  top: 48%;
+  animation-delay: -3.2s;
+}
+.cosmos > i:nth-of-type(4) {
+  left: 24%;
+  top: 86%;
+  animation-delay: -1s;
+}
+@keyframes cosmos-glint {
+  0%,
+  62%,
+  100% {
+    opacity: 0.35;
+  }
+  80% {
+    opacity: 1;
+  }
+}
+[data-still='true'] .cosmos > i {
+  animation: none;
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cosmos > i {
+    animation: none;
+    opacity: 0.7;
+  }
+}
