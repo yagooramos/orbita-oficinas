@@ -104,6 +104,60 @@ if (tipo === 'claude') {
       }
   }
   lineas.on('close', () => process.exit())
+} else if (tipo === 'agy' && args[0] === 'models') {
+  console.log('Fetching available models...\ngemini-uno\tGemini Uno\ngemini-dos\tGemini Dos')
+} else if (tipo === 'agy') {
+  // Gemini: habla ACP y obedece la regla de preguntar antes de escribir, si la encuentra en los ajustes.
+  const { readFileSync, writeFileSync } = await import('node:fs')
+  const { homedir } = await import('node:os')
+  const ajustes = JSON.parse(readFileSync(join(homedir(), '.gemini', 'antigravity-cli', args[args.indexOf('--cli_dir_name') + 1], 'settings.json'), 'utf8'))
+  const rpc = (m) => di({ jsonrpc: '2.0', ...m })
+  const nueva = (update) => rpc({ method: 'session/update', params: { sessionId: 'g1', update } })
+  let modo, prompt, alPermitir, modelo
+  const habla = (text, messageId = 'step-1') => nueva({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text }, messageId })
+  const fin = (stopReason = 'end_turn') => rpc({ id: prompt, result: { stopReason } })
+  const pide = (toolCall, luego) => {
+    const t = { toolCallId: 'c' + Math.random(), status: 'pending', ...toolCall }
+    nueva({ sessionUpdate: 'tool_call', ...t })
+    alPermitir = (si) => {
+      if (si) luego?.()
+      nueva({ sessionUpdate: 'tool_call_update', ...t, status: si ? 'completed' : 'failed', content: [] })
+      if (si) habla('Hecho en [n.txt](file:///C:/n.txt)')
+      fin()
+    }
+    rpc({ id: 'p1', method: 'session/request_permission', params: { sessionId: 'g1', toolCall: t, options: [{ optionId: 'si', kind: 'allow_once' }, { optionId: 'no', kind: 'reject_once' }] } })
+  }
+  const escribe = (Path, Content) => {
+    if (!ajustes.permissions.ask.includes('write_file(*)')) throw new Error('sin regla')
+    pide({ name: 'write_file', kind: 'edit', rawInput: { Path, Content } }, () => writeFileSync(Path, Content))
+  }
+  createInterface({ input: process.stdin }).on('line', (l) => {
+    const m = JSON.parse(l)
+    if (m.id === 'p1') return alPermitir(m.result.outcome.optionId === 'si')
+    if (m.method === 'session/cancel') return fin('cancelled')
+    if (m.method === 'session/set_mode') modo = m.params.modeId
+    if (m.method === 'session/set_model') modelo = m.params.modelId
+    if (m.method === 'session/resume' && m.params.sessionId !== 'g1') return rpc({ id: m.id, error: { code: -32603, message: 'Failed to read session' } })
+    if (m.method !== 'session/prompt')
+      return rpc({ id: m.id, result: m.method === 'session/new' ? { sessionId: 'g1', models: { availableModels: [{ modelId: 'gemini-uno', name: 'Gemini Uno' }] } } : {} })
+    prompt = m.id
+    const t = m.params.prompt[0].text
+    if (t.startsWith('escribe')) escribe(join(process.cwd(), 'n.txt'), 'azul')
+    else if (t.startsWith('fuera')) escribe(join(process.cwd(), '..', 'fuera.txt'), 'mal')
+    else if (t.startsWith('comando')) pide({ name: 'run_command', kind: 'execute', rawInput: { CommandLine: 'npm test' } })
+    else if (t.startsWith('plan')) {
+      nueva({ sessionUpdate: 'tool_call', toolCallId: 'pl', name: 'write_file', kind: 'edit', status: 'completed', rawInput: { Path: 'plan.md', Content: '# Mi plan', ArtifactMetadata: { RequestFeedback: true } } })
+      fin()
+    } else if (t.startsWith('pregunta')) {
+      nueva({ sessionUpdate: 'tool_call', toolCallId: 'pr', name: 'ask_question', status: 'pending', rawInput: { questions: [{ question: '¿Color?', options: ['Azul', 'Verde'], is_multi_select: false }] } })
+      nueva({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: '- [1] Azul' } })
+      fin()
+    } else if (!t.startsWith('espera')) {
+      habla('dice ')
+      habla(JSON.stringify({ t, modo, modelo }))
+      fin()
+    }
+  })
 } else {
   let t = ''
   process.stdin.setEncoding('utf8').on('data', (x) => (t += x))

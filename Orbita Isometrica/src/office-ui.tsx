@@ -41,7 +41,8 @@ export const Problem = ({ text }: { text: string }) =>
 /** Lo justo para leer bien una respuesta: bloques de código, `código` y negritas. Nunca HTML. */
 export function Text({ children }: { children: string }) {
   const inline = (t: string): ReactNode[] =>
-    t.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((s, i) =>
+    // Los enlaces a archivos de este ordenador se quedan en su nombre: el navegador no puede abrirlos.
+    t.replace(/\[([^\]\n]+)\]\(file:[^)\n]*\)/g, '`$1`').split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((s, i) =>
       s.length > 2 && s[0] === '`' && s.endsWith('`') ? (
         <code key={i}>{s.slice(1, -1)}</code>
       ) : s.length > 4 && s.startsWith('**') && s.endsWith('**') ? (

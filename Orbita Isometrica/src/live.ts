@@ -10,6 +10,8 @@ export type Ai = {
   nombre: string
   lista: boolean
   propia: boolean
+  /** La persona no quiere verla en la oficina */
+  quitada: boolean
   comando?: string
   instalar: string
   modos: Mode[]

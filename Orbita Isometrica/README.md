@@ -1,6 +1,6 @@
 # Órbita Isométrica
 
-Una oficina en pixel art donde trabajan tus agentes de IA. Abres una sesión en una carpeta y un personaje entra por la puerta, se sienta y se pone con ello. Lo ves teclear, levantar un globo cuando te necesita y dormirse cuando acaba. Funciona con **Claude**, **Codex**, los modelos de **NVIDIA** y cualquier otra IA que se use desde la terminal.
+Una oficina en pixel art donde trabajan tus agentes de IA. Abres una sesión en una carpeta y un personaje entra por la puerta, se sienta y se pone con ello. Lo ves teclear, levantar un globo cuando te necesita y dormirse cuando acaba. Funciona con **Claude**, **Codex**, **Gemini**, los modelos de **NVIDIA** y cualquier otra IA que se use desde la terminal.
 
 ![Cuatro sesiones: una pide permiso y otra tiene una pregunta](./vistas/oficina-real.png)
 
@@ -14,6 +14,7 @@ Una oficina en pixel art donde trabajan tus agentes de IA. Abres una sesión en 
 | --- | --- |
 | [Claude Code](https://code.claude.com/docs) | `npm install -g @anthropic-ai/claude-code`, y ejecuta `claude` una vez para iniciar sesión |
 | [Codex](https://developers.openai.com/codex/cli) | `npm install -g @openai/codex`, y ejecuta `codex` una vez para iniciar sesión |
+| [Gemini](https://antigravity.google/docs/cli) | Con Antigravity CLI, de Google. En PowerShell: `irm https://antigravity.google/cli/install.ps1 \| iex`. Abre otra terminal y ejecuta `agy login` para iniciar sesión |
 | [NVIDIA](https://build.nvidia.com) | Sin instalar nada: consigue tu clave gratis en su web y pégala en la oficina |
 | Otra | Como indique su web. Después [añádela por su comando](#usar-otra-ia) |
 
@@ -51,13 +52,13 @@ Las peticiones aparecen también abajo a la derecha, así que puedes contestar s
 
 | Modo | Qué hace | IAs |
 | --- | --- | --- |
-| **Preguntar** | Pide permiso antes de cambiar archivos o ejecutar comandos | Claude, NVIDIA |
-| **Aceptar ediciones** | Cambia archivos de su carpeta sin preguntar | Claude, NVIDIA, Codex |
-| **Planificar** | Mira y prepara un plan. No cambia nada hasta que lo apruebes | Claude, NVIDIA |
+| **Preguntar** | Pide permiso antes de cambiar archivos o ejecutar comandos | Claude, Gemini, NVIDIA |
+| **Aceptar ediciones** | Cambia archivos de su carpeta sin preguntar | Claude, Gemini, NVIDIA, Codex |
+| **Planificar** | Mira y prepara un plan. No cambia nada hasta que lo apruebes | Claude, Gemini, NVIDIA |
 | **Automático** | Claude decide qué es seguro y solo pregunta lo dudoso | Claude |
 | **Solo leer** | Mira y responde. El propio Codex se encarga de que no pueda escribir | Codex |
 
-Cada sesión nueva empieza en el modo más prudente. Codex no pregunta: trabaja dentro de lo que permite su modo. Las reglas que ya tengas en Claude Code también cuentan: lo que allí permitas siempre, aquí no se pregunta.
+Cada sesión nueva empieza en el modo más prudente. Codex no pregunta: trabaja dentro de lo que permite su modo. Las reglas que ya tengas en Claude Code también cuentan: lo que allí permitas siempre, aquí no se pregunta. Con Gemini cuentan las de Antigravity, salvo al escribir archivos: ahí decide el modo que elijas aquí.
 
 **El uso cuenta en tu cuenta.** Cada tarea gasta el mismo límite o saldo que si la escribieras en la terminal.
 
@@ -73,17 +74,23 @@ Sirve cualquier programa que reciba un texto y escriba la respuesta. Pulsa **En 
 
 | IA | Comando |
 | --- | --- |
-| [Gemini CLI](https://geminicli.com/docs/cli/headless/) | `gemini -p {tarea}` |
 | [OpenCode](https://opencode.ai/docs/cli/) | `opencode run {tarea}` |
 | [Ollama](https://docs.ollama.com/cli), sin Internet | `ollama run llama3.2` |
 
-Estos tres comandos salen de su documentación y no se han probado con Órbita. Claude, Codex y NVIDIA son los que vienen preparados.
+Estos dos comandos salen de su documentación y no se han probado con Órbita. Claude, Codex, Gemini y NVIDIA son los que vienen preparados.
 
 - `{tarea}` es el sitio donde va tu mensaje. Si no lo pones, se envía por la entrada del programa.
 - Si la ruta tiene espacios, ponla entre comillas: `"C:\Mis programas\ia.exe" {tarea}`.
 - Órbita le recuerda los últimos mensajes en cada tarea.
 - Órbita **no puede limitar** a estas IAs. Mira en su documentación qué hacen sin preguntar y evita las opciones que aprueban todo.
 - No escribas claves en el comando. Usa el inicio de sesión de la propia IA.
+
+## Quitar una IA
+
+Pulsa **En marcha** y la papelera junto a su nombre. Despide antes las sesiones que tenga abiertas.
+
+- **Claude, Codex, Gemini y NVIDIA** dejan de salir, pero no se borra nada: ni el programa, ni la clave, ni las conversaciones. Para recuperarlas, púlsalas en **Quitadas**, en ese mismo panel.
+- **Las que añadiste tú** se borran de la lista. Para recuperarlas, vuelve a escribir su comando.
 
 ## Que te la instale tu IA
 
@@ -99,8 +106,8 @@ No me pidas claves ni las escribas en ningún archivo.
 ## Privacidad
 
 - La oficina solo se puede abrir desde tu ordenador, y solo después de abrir `Orbita.cmd`. Otras webs no pueden darle órdenes.
-- La sala, los ajustes y las conversaciones de Codex, NVIDIA y otras IAs se guardan en la carpeta `.orbita` de tu usuario, fuera del proyecto. Las de Claude las guarda Claude Code donde siempre. Nada de eso se sube a GitHub.
-- La única clave que guarda es la de NVIDIA, si la pones: en `.orbita/nvidia.key`, sin cifrar, y solo la envía a NVIDIA. La papelera junto a NVIDIA la borra.
+- La sala, los ajustes y las conversaciones de Codex, Gemini, NVIDIA y otras IAs se guardan en la carpeta `.orbita` de tu usuario, fuera del proyecto. Las de Claude las guarda Claude Code donde siempre, y Antigravity guarda además su copia de las de Gemini. Nada de eso se sube a GitHub.
+- La única clave que guarda es la de NVIDIA, si la pones: en `.orbita/nvidia.key`, sin cifrar, y solo la envía a NVIDIA. Para borrarla, pulsa **En marcha**, la llave junto a NVIDIA y **Olvidar la clave guardada**.
 - Lo que escribes a un agente, y los archivos que lee para ayudarte, llegan a la empresa de esa IA, igual que en la terminal.
 - Para borrar todo, desactiva las terminales, cierra la oficina y elimina `.orbita`. Los archivos que hayan creado los agentes están en la carpeta que elegiste.
 

@@ -14,7 +14,7 @@ mkdirSync(bin)
 for (const c of ['tienda', 'movil', 'datos']) mkdirSync(join(obra, c), { recursive: true })
 mkdirSync('qa', { recursive: true })
 const simulada = 'file:///' + resolve('tests/ia-simulada.mjs').replaceAll('\\', '/').replace(/^\//, '')
-for (const n of ['claude', 'codex', 'otra']) {
+for (const n of ['claude', 'codex', 'agy', 'otra']) {
   writeFileSync(join(bin, n + '.mjs'), `process.argv.splice(2, 0, '${n}')\nawait import(${JSON.stringify(simulada)})\n`)
   writeFileSync(join(bin, n + '.cmd'), `"%_prog%"  "%dp0%\\${n}.mjs" %*\r\n`)
   writeFileSync(join(bin, n), `#!/bin/sh\nexec "${process.execPath}" "${join(bin, n + '.mjs')}" "$@"\n`, { mode: 0o755 })
@@ -164,7 +164,21 @@ try {
   await page.getByRole('textbox', { name: 'Comando' }).fill('otra {tarea}')
   await boton('Añadir').click()
   await page.locator('.ais li').filter({ hasText: 'Otra' }).locator('.light.on').waitFor()
+  // Quitar una IA pide confirmación, la esconde de la nueva sesión y se puede deshacer.
+  await boton('Quitar Gemini').click()
+  await page.getByText('¿Quitar Gemini?').waitFor()
   await page.screenshot({ path: 'qa/oficina-ias.png' })
+  await page.locator('.leave').getByRole('button', { name: 'No' }).click()
+  await boton('Quitar Gemini').click()
+  await boton('Quitar').click()
+  await boton('Volver a poner Gemini').waitFor()
+  assert.equal(await page.locator('.ais li').filter({ hasText: 'Gemini' }).count(), 0)
+  await boton('Cerrar').click()
+  await boton('Nueva sesión', page.locator('.top')).click()
+  assert.equal(await page.getByRole('radio', { name: 'Gemini' }).count(), 0)
+  await boton('Añadir otra IA').click()
+  await boton('Volver a poner Gemini').click()
+  await page.locator('.ais li').filter({ hasText: 'Gemini' }).locator('.light.on').waitFor()
   // Conectar la terminal escribe en los ajustes de prueba, y desconectar los deja como estaban.
   const ajustes = join(raiz, 'claude', 'settings.json')
   await page.getByRole('switch', { name: /Ver mis sesiones/ }).click()
@@ -226,13 +240,21 @@ try {
   await page.getByText('No hay conversaciones.').waitFor()
   await boton('Cerrar').click()
 
+  // Gemini pide permiso, y los enlaces a archivos se leen por su nombre.
+  await nueva('datos', 'escribe', 'Gemini')
+  await charla.getByText('Quiere escribir un archivo').waitFor()
+  await boton('Permitir').click()
+  await charla.locator('.bubble.agente code').getByText('n.txt', { exact: true }).waitFor()
+  await boton('Parar').waitFor({ state: 'detached' })
+  await boton('Despedir').click()
+  await page.waitForFunction(() => document.querySelectorAll('.actor').length === 4)
   // Un modelo de NVIDIA trabaja igual: entra, pide permiso y escribe.
   await nueva('datos', 'escribe una nota', 'NVIDIA')
   await charla.getByText('Quiere escribir un archivo').waitFor()
   await boton('Permitir').click()
   await charla.getByText('Archivo escrito.').waitFor()
   assert.equal(readFileSync(join(obra, 'datos', 'nota.txt'), 'utf8'), 'azul')
-  await charla.locator('.step.busy').waitFor({ state: 'detached' })
+  await boton('Parar').waitFor({ state: 'detached' })
   await boton('Despedir').click()
   await page.waitForFunction(() => document.querySelectorAll('.actor').length === 4)
 

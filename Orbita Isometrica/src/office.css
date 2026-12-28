@@ -799,3 +799,24 @@ dialog .permission {
     opacity: 0;
   }
 }
+.ais .leave {
+  background: #2b2418;
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 10px;
+}
+.gone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+}
+.gone span {
+  color: var(--muted);
+  font-size: 0.86em;
+}
+.gone button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}

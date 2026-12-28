@@ -6,4 +6,4 @@
 
 Los dibujos de las oficinas de Claude y NVIDIA conservan sus avisos en [public/art/claude](./public/art/claude/) y [public/art/nvidia](./public/art/nvidia/).
 
-Claude, Codex y NVIDIA son marcas de sus dueños. Este proyecto no está afiliado con ellos.
+Claude, Codex, Gemini, Antigravity y NVIDIA son marcas de sus dueños. Este proyecto no está afiliado con ellos.

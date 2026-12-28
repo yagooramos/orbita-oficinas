@@ -54,10 +54,13 @@ let unsent: Form | null = null
 
 export function NewSession({ close, started, openAis }: { close: () => void; started: (id: string, shared: boolean) => void; openAis: () => void }) {
   const live = useLive()!
+  const ias = live.ias.filter((a) => !a.quitada)
   const [tab, setTab] = useState<'new' | 'recent'>('new')
   const [form, setForm] = useState<Form>(() => {
-    const first = live.ias.find((a) => a.lista) ?? live.ias[0]
-    return unsent ?? { ia: first.id, carpeta: live.recientes[0] ?? live.habitual, tarea: '', modo: first.modos[0], modelo: '' }
+    const first = ias.find((a) => a.lista) ?? ias[0]
+    const begin = { ia: first?.id ?? '', modo: first?.modos[0] ?? 'ask', modelo: '' }
+    if (unsent) return ias.some((a) => a.id === unsent!.ia) ? unsent : { ...unsent, ...begin }
+    return { ...begin, carpeta: live.recientes[0] ?? live.habitual, tarea: '' }
   })
   const [picking, setPicking] = useState(false)
   const [recent, setRecent] = useState<Recent[] | null>(null)
@@ -65,7 +68,7 @@ export function NewSession({ close, started, openAis }: { close: () => void; sta
   /** Lo que se iba a abrir y espera a que confíes en su carpeta */
   const [trust, setTrust] = useState<{ start: Start; folder: string } | null>(null)
   const { error, busy, order, setError } = useOrder()
-  const ai = live.ias.find((a) => a.id === form.ia)
+  const ai = ias.find((a) => a.id === form.ia)
   const set = (next: Partial<Form>) => {
     const whole = { ...form, ...next }
     unsent = whole
@@ -107,7 +110,7 @@ export function NewSession({ close, started, openAis }: { close: () => void; sta
           <fieldset>
             <legend>¿Con qué IA?</legend>
             <div className="options">
-              {live.ias.map((a) => (
+              {ias.map((a) => (
                 <label key={a.id} className={a.lista ? '' : 'missing'}>
                   <input type="radio" name="ia" checked={form.ia === a.id} onChange={() => set({ ia: a.id, modo: a.modos[0], modelo: '' })} />
                   <span>
@@ -264,7 +267,6 @@ export function NewSession({ close, started, openAis }: { close: () => void; sta
 }
 
 const examples = [
-  ['Gemini', 'gemini -p {tarea}'],
   ['OpenCode', 'opencode run {tarea}'],
   ['Ollama', 'ollama run llama3.2'],
 ]
@@ -273,8 +275,38 @@ export function Ais({ close }: { close: () => void }) {
   const blank = { id: '', nombre: '', comando: '' }
   const [form, setForm] = useState(blank)
   const [key, setKey] = useState(false)
+  const [leaving, setLeaving] = useState('')
   const { error, busy, order } = useOrder()
-  const row = (a: Ai) => (
+  const gone = live.ias.filter((a) => a.quitada)
+  const nvidia = live.ias.find((a) => a.id === 'nvidia')
+  const row = (a: Ai) =>
+    a.id === leaving ? (
+      <li key={a.id} className="leave" role="alertdialog" aria-label={'¿Quitar ' + a.nombre + '?'}>
+        <div>
+          <strong>¿Quitar {a.nombre}?</strong>
+          <small>
+            {a.propia
+              ? 'Se borra su comando. El programa sigue en tu ordenador.'
+              : 'Deja de salir en la oficina. No se borran el programa, la clave ni las conversaciones, y puedes volver a ponerla.'}
+          </small>
+        </div>
+        <button className="secondary" onClick={() => setLeaving('')}>
+          No
+        </button>
+        <button
+          className="primary"
+          autoFocus
+          disabled={busy}
+          onClick={async () => {
+            await order(() => ask('DELETE', 'ias/' + a.id))
+            setLeaving('')
+            if (form.id === a.id) setForm(blank)
+          }}
+        >
+          Quitar
+        </button>
+      </li>
+    ) : (
     <li key={a.id}>
       <span className={'light ' + (a.lista ? 'on' : '')} />
       <div>
@@ -286,21 +318,14 @@ export function Ais({ close }: { close: () => void }) {
           <KeyRound />
         </IconButton>
       )}
-      {a.id === 'nvidia' && a.lista && (
-        <IconButton label="Olvidar la clave de NVIDIA" onClick={() => order(() => ask('DELETE', 'nvidia'))}>
-          <Trash2 />
+      {a.propia && (
+        <IconButton label={'Editar ' + a.nombre} onClick={() => setForm({ id: a.id, nombre: a.nombre, comando: a.comando! })}>
+          <Settings2 />
         </IconButton>
       )}
-      {a.propia && (
-        <>
-          <IconButton label={'Editar ' + a.nombre} onClick={() => setForm({ id: a.id, nombre: a.nombre, comando: a.comando! })}>
-            <Settings2 />
-          </IconButton>
-          <IconButton label={'Quitar ' + a.nombre} onClick={() => order(() => ask('DELETE', 'ias/' + a.id))}>
-            <Trash2 />
-          </IconButton>
-        </>
-      )}
+      <IconButton label={'Quitar ' + a.nombre} onClick={() => setLeaving(a.id)}>
+        <Trash2 />
+      </IconButton>
     </li>
   )
   return (
@@ -312,9 +337,30 @@ export function Ais({ close }: { close: () => void }) {
           Volver a buscar
         </button>
       </div>
-      <p>Claude y Codex usan la sesión que ya tengas iniciada en este ordenador.</p>
-      <ul className="ais">{live.ias.map(row)}</ul>
-      {key && <NvidiaKey live={live} done={() => setKey(false)} />}
+      <p>Claude, Codex y Gemini usan la sesión que ya tengas iniciada en este ordenador.</p>
+      <ul className="ais">{live.ias.filter((a) => !a.quitada).map(row)}</ul>
+      {gone.length > 0 && (
+        <div className="group-filters gone" role="group" aria-label="IAs quitadas">
+          <span>Quitadas:</span>
+          {gone.map((a) => (
+            <button key={a.id} disabled={busy} aria-label={'Volver a poner ' + a.nombre} onClick={() => order(() => ask('POST', 'ias/' + a.id + '/poner'))}>
+              <Plus size={14} />
+              {a.nombre}
+            </button>
+          ))}
+        </div>
+      )}
+      {key && nvidia && !nvidia.quitada && (
+        <>
+          <NvidiaKey live={live} done={() => setKey(false)} />
+          {nvidia.lista && (
+            <button className="link" disabled={busy} onClick={() => order(() => ask('DELETE', 'nvidia'))}>
+              <Trash2 size={15} />
+              Olvidar la clave guardada
+            </button>
+          )}
+        </>
+      )}
       <Problem text={error} />
       <h3>Terminales</h3>
       <Toggle

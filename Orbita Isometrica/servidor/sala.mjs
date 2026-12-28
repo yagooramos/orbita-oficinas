@@ -10,6 +10,7 @@ import { crearExternas } from './externas.mjs'
 import * as charlasClaude from './ias/charlas-claude.mjs'
 import * as claude from './ias/claude.mjs'
 import { crearCodex } from './ias/codex.mjs'
+import { buscarGemini, crearGemini, modelosDeGemini } from './ias/gemini.mjs'
 import { createHistory } from './ias/historial.mjs'
 import { crearNvidia } from './ias/nvidia/index.js'
 import { buscar, partes } from './ias/programas.mjs'
@@ -48,8 +49,14 @@ export function crearSala({ datos, cambio = () => {}, publicar = () => {}, habit
 
   // ── Las IAs ──────────────────────────────────────────────────────────────
   const deHistoria = (h) => ({ listSessions: h.listSessions, getSessionInfo: h.getSessionInfo, getSessionMessages: h.getSessionMessages })
+  function saberGemini(modelos) {
+    if (!modelos.length || JSON.stringify(modelos) === JSON.stringify(memoria.modelos('gemini'))) return
+    memoria.ponerModelos('gemini', modelos)
+    cambio()
+  }
   function armar() {
-    const historiaCodex = historiaDe('codex')
+    const historiaCodex = historiaDe('codex'),
+      historiaGemini = historiaDe('gemini')
     return [
       {
         id: 'claude', nombre: 'Claude', programa: 'claude', modos: ['ask', 'edits', 'plan', 'auto'],
@@ -63,6 +70,12 @@ export function crearSala({ datos, cambio = () => {}, publicar = () => {}, habit
         query: crearCodex(historiaCodex), ...deHistoria(historiaCodex), modelos: () => [],
       },
       {
+        id: 'gemini', nombre: 'Gemini', hay: buscarGemini, modos: ['ask', 'edits', 'plan'],
+        instalar: 'Instala Antigravity CLI de Google, abre una terminal y ejecuta: agy login',
+        query: crearGemini(historiaGemini, { raiz: datos.raiz, alSaberModelos: saberGemini }), ...deHistoria(historiaGemini),
+        modelos: () => memoria.modelos('gemini') ?? [],
+      },
+      {
         id: 'nvidia', nombre: 'NVIDIA', modos: ['ask', 'edits', 'plan'], instalar: 'Pega tu clave de NVIDIA.',
         query: nvidia.query, ...deHistoria(nvidia.historia), modelos: nvidia.modelos.list,
       },
@@ -74,7 +87,7 @@ export function crearSala({ datos, cambio = () => {}, publicar = () => {}, habit
   }
   let ias = armar()
   let listas = {}
-  const mirar = () => (listas = Object.fromEntries(ias.filter((i) => i.programa).map((i) => [i.id, !!buscar(i.programa)])))
+  const mirar = () => (listas = Object.fromEntries(ias.filter((i) => i.hay || i.programa).map((i) => [i.id, !!(i.hay ? i.hay() : buscar(i.programa))])))
   mirar()
   const lista = (ia) => (ia.id === 'nvidia' ? nvidia.hayClave() : listas[ia.id])
   const iaDe = (id) => {
@@ -209,7 +222,9 @@ export function crearSala({ datos, cambio = () => {}, publicar = () => {}, habit
   const abierta = (id) => externas.tiene(id) || (gestor.get(id) && gestor.get(id).state !== 'failed')
 
   // Se mira al abrir quién contesta hoy, sin hacer esperar a nadie.
-  nvidia.revisar().then(cambio, () => {})
+  if (!memoria.quitada('nvidia')) nvidia.revisar().then(cambio, () => {})
+  const mirarGemini = () => listas.gemini && !memoria.quitada('gemini') && !memoria.modelos('gemini') && modelosDeGemini().then(saberGemini, () => {})
+  mirarGemini()
   try {
     conexion.alDia()
   } catch {}
@@ -229,7 +244,7 @@ export function crearSala({ datos, cambio = () => {}, publicar = () => {}, habit
       const deFuera = externas.lista().map(({ visto, ...s }) => s)
       return {
         habitual,
-        ias: ias.map((i) => ({ id: i.id, nombre: i.nombre, lista: lista(i), modos: i.modos, modelos: i.modelos(), propia: !!i.propia, comando: i.comando, instalar: i.instalar })),
+        ias: ias.map((i) => ({ id: i.id, nombre: i.nombre, lista: lista(i), modos: i.modos, modelos: i.modelos(), propia: !!i.propia, quitada: memoria.quitada(i.id), comando: i.comando, instalar: i.instalar })),
         nvidiaAnterior: nvidia.hayAnterior(),
         terminales: conexion.conectadas(),
         recientes: memoria.recientes(),
@@ -240,6 +255,7 @@ export function crearSala({ datos, cambio = () => {}, publicar = () => {}, habit
     },
     async empezar({ ia: iaId, carpeta, tarea, modelo, modo, retomar, copia, confio } = {}) {
       const ia = iaDe(iaId)
+      if (memoria.quitada(ia.id)) throw new Aviso('Esa IA ya no está en la lista. Elige otra.')
       if (!lista(ia)) throw new Aviso(ia.id === 'nvidia' ? 'Falta la clave de NVIDIA.' : `${ia.nombre} no está instalado. ${ia.instalar}`)
       if (!ia.modos.includes(modo)) throw new Aviso(MOTIVOS['bad-mode'])
       if (modelo && (typeof modelo !== 'string' || !MODELO.test(modelo))) throw new Aviso('Ese modelo no existe.')
@@ -284,7 +300,7 @@ export function crearSala({ datos, cambio = () => {}, publicar = () => {}, habit
     async recientes() {
       const antes = new Map(memoria.abiertas().map((a) => [a.id, a]))
       const todas = await Promise.all(
-        ias.map(async (ia) => (await ia.listSessions({ limit: RECIENTES + gestor.list().length + externas.lista().length }).catch(() => [])).map((s) => ({ ...s, ia }))),
+        ias.filter((ia) => !memoria.quitada(ia.id)).map(async (ia) => (await ia.listSessions({ limit: RECIENTES + gestor.list().length + externas.lista().length }).catch(() => [])).map((s) => ({ ...s, ia }))),
       )
       return todas
         .flat()
@@ -333,14 +349,22 @@ export function crearSala({ datos, cambio = () => {}, publicar = () => {}, habit
       this.revisar()
       return nueva.id
     },
-    quitarPropia(id) {
+    /** Una propia se borra. Una de las preparadas se esconde, y se puede volver a poner. */
+    quitarIa(id) {
+      const ia = iaDe(id)
       if (gestor.list().some((s) => s.ia === id)) throw new Aviso('Hay una sesión abierta con esa IA. Despídela antes.')
-      memoria.ponerPropias(memoria.propias().filter((p) => p.id !== id))
+      if (ia.propia) memoria.ponerPropias(memoria.propias().filter((p) => p.id !== id))
+      else memoria.ponerQuitada(id, true)
+      this.revisar()
+    },
+    ponerIa(id) {
+      memoria.ponerQuitada(iaDe(id).id, false)
       this.revisar()
     },
     revisar() {
       ias = armar()
       mirar()
+      mirarGemini()
       cambio()
     },
     async cerrar() {

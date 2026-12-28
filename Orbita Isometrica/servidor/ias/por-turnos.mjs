@@ -43,7 +43,7 @@ export function ejecutar(programa, args, { cwd, env, entrada, senal, linea, text
  */
 export function porTurnos({ historia, turno }) {
   return function query({ prompt, options }) {
-    const { cwd, resume, model, env } = options
+    const { cwd, resume, model, env, canUseTool } = options
     const id = resume ?? options.sessionId
     let modo = options.permissionMode
     let hilo = resume ? historia.meta(id).hilo : undefined
@@ -59,8 +59,8 @@ export function porTurnos({ historia, turno }) {
       despertarSalida()
     }
     /** Lo que se dice y se guarda. */
-    const anotar = (type, content, uuid = randomUUID()) => {
-      const message = type === 'assistant' ? { id: 'msg_' + randomUUID(), role: type, content } : { role: type, content }
+    const anotar = (type, content, uuid = randomUUID(), mensaje = 'msg_' + randomUUID()) => {
+      const message = type === 'assistant' ? { id: mensaje, role: type, content } : { role: type, content }
       try {
         historia.append(id, { type, uuid, timestamp: new Date().toISOString(), message })
       } catch (e) {
@@ -68,7 +68,30 @@ export function porTurnos({ historia, turno }) {
       }
       return { type, message }
     }
+    let aMedias = null,
+      negados = []
     const voz = {
+      /** Un trozo de lo que está diciendo. `cerrarTexto` lo da por dicho. */
+      trozo(texto) {
+        if (!aMedias) {
+          aMedias = { id: 'msg_' + randomUUID(), texto: '' }
+          emitir({ type: 'stream_event', event: { type: 'message_start', message: { id: aMedias.id } } })
+          emitir({ type: 'stream_event', event: { type: 'content_block_start', content_block: { type: 'text' } } })
+        }
+        aMedias.texto += texto
+        emitir({ type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'text_delta', text: texto } } })
+      },
+      cerrarTexto() {
+        if (aMedias?.texto.trim()) emitir(anotar('assistant', [{ type: 'text', text: aMedias.texto }], undefined, aMedias.id))
+        aMedias = null
+      },
+      pedirPermiso: (...p) => canUseTool(...p),
+      negar: (usoId) => void negados.push({ tool_use_id: usoId }),
+      modoActual: () => modo,
+      ponerModo(m) {
+        modo = m
+        emitir({ type: 'system', subtype: 'status', permissionMode: m })
+      },
       decir: (texto) => emitir(anotar('assistant', [{ type: 'text', text: texto }])),
       usar(name, input, usoId = randomUUID()) {
         emitir(anotar('assistant', [{ type: 'tool_use', id: usoId, name, input }]))
@@ -104,6 +127,7 @@ export function porTurnos({ historia, turno }) {
         type: 'result',
         is_error: parado || !!error,
         errors: error && !parado ? [error] : [],
+        permission_denials: negados.splice(0),
         ...(parado ? { terminal_reason: 'aborted_by_user' } : {}),
       })
     }

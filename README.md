@@ -6,9 +6,9 @@ Oficinas isométricas en pixel art para ver trabajar a un equipo de agentes de I
 
 ## Empieza por la última
 
-**[Órbita Isométrica](./Orbita%20Isometrica/)** es la que está en funcionamiento. Abres sesiones de trabajo desde la sala con Claude, Codex, NVIDIA u otra IA, en 20 mundos con 74 personajes y muebles que puedes mover.
+**[Órbita Isométrica](./Orbita%20Isometrica/)** es la que está en funcionamiento. Abres sesiones de trabajo desde la sala con Claude, Codex, Gemini, NVIDIA u otra IA, en 20 mundos con 74 personajes y muebles que puedes mover.
 
-1. Instala [Node.js](https://nodejs.org) 22 o posterior y una IA de terminal, como Claude Code o Codex. Inicia sesión en ella.
+1. Instala [Node.js](https://nodejs.org) 22 o posterior y una IA de terminal, como Claude Code, Codex o Antigravity (Gemini). Inicia sesión en ella.
 2. Descarga el repositorio y abre `Orbita Isometrica/Orbita.cmd` con doble clic.
 3. Pulsa **Nueva sesión**, elige una carpeta y escribe la tarea.
 

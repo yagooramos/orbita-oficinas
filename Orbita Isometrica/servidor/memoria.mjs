@@ -9,6 +9,7 @@ export function crearMemoria(datos) {
     confiadas: [],
     abiertas: [],
     modelos: {},
+    quitadas: [],
     propias: datos.leer('equipo.json', {})?.propias ?? [],
     ...leido,
   }
@@ -37,6 +38,12 @@ export function crearMemoria(datos) {
     modelos: (ia) => m.modelos[ia],
     ponerModelos(ia, lista) {
       m.modelos[ia] = lista
+      guardar()
+    },
+    /** Las que vienen preparadas y no se quieren ver. */
+    quitada: (ia) => m.quitadas.includes(ia),
+    ponerQuitada(ia, si) {
+      m.quitadas = [...m.quitadas.filter((x) => x !== ia), ...(si ? [ia] : [])]
       guardar()
     },
     propias: () => m.propias,

@@ -19,6 +19,10 @@ La primera versión real obligaba a preparar cada agente y a hablarle en una ven
 
 Claude se dirige por su protocolo de control en JSON. El agente de NVIDIA y las IAs por turnos (Codex y comandos) cuentan lo que hacen con los mismos mensajes, así que sesiones, conversación y peticiones son un solo código para todas.
 
+Gemini va por Antigravity CLI (`agy acp`), con el protocolo de los editores, porque su modo sin pantalla rechaza los comandos en vez de preguntar. Por defecto escribe en su carpeta sin avisar, así que la oficina lo arranca con unos ajustes propios que añaden la regla de preguntar. Los de la persona no se tocan.
+
+Quitar una IA preparada solo la esconde. Quitar una propia la borra.
+
 La conversación abierta llega por trozos y vive aparte del resto del estado: mientras alguien contesta no se vuelve a dibujar la sala.
 
 ## Lo que no se trajo
