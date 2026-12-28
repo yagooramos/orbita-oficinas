@@ -1,0 +1,10 @@
+node_modules/
+dist/
+qa/
+*.log
+.env
+.env.*
+.oficina
+*.local.json
+.DS_Store
+Thumbs.db

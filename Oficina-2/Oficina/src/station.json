@@ -1,0 +1,3103 @@
+{
+ "stage": {
+  "w": 960,
+  "h": 640
+ },
+ "character": {
+  "w": 52,
+  "h": 56
+ },
+ "floor": {
+  "ox": 43.77,
+  "oy": 23.09,
+  "ax": 2.0771,
+  "az": -2.0771,
+  "b": 1.5578,
+  "w": 26,
+  "d": 20
+ },
+ "sprites": {
+  "chair-captain": {
+   "w": 39,
+   "h": 58
+  },
+  "console-captain": {
+   "w": 73,
+   "h": 75,
+   "screens": [
+    {
+     "x0": 9.48,
+     "y0": -0.18,
+     "x1": 27.83,
+     "y1": 8.99,
+     "h": 18.07
+    },
+    {
+     "x0": 9.68,
+     "y0": 36.81,
+     "x1": 43.58,
+     "y1": 53.75,
+     "h": 13.19
+    }
+   ]
+  },
+  "chair-white": {
+   "w": 39,
+   "h": 56
+  },
+  "console": {
+   "w": 72,
+   "h": 75,
+   "screens": [
+    {
+     "x0": 8.48,
+     "y0": -0.18,
+     "x1": 26.83,
+     "y1": 8.99,
+     "h": 18.07
+    },
+    {
+     "x0": 8.68,
+     "y0": 36.81,
+     "x1": 42.58,
+     "y1": 53.75,
+     "h": 13.19
+    }
+   ]
+  },
+  "chair-blue": {
+   "w": 39,
+   "h": 56
+  },
+  "chair-white-turned": {
+   "w": 38,
+   "h": 56
+  },
+  "console-turned": {
+   "w": 72,
+   "h": 60,
+   "screens": [
+    {
+     "x0": 14.07,
+     "y0": 9.55,
+     "x1": 32.41,
+     "y1": 0.38,
+     "h": 18.07
+    },
+    {
+     "x0": 29.42,
+     "y0": 38.75,
+     "x1": 63.32,
+     "y1": 21.81,
+     "h": 13.19
+    }
+   ]
+  },
+  "chair-blue-turned": {
+   "w": 38,
+   "h": 56
+  },
+  "holo-table": {
+   "w": 112,
+   "h": 123
+  },
+  "stool": {
+   "w": 20,
+   "h": 28
+  },
+  "sofa": {
+   "w": 112,
+   "h": 84
+  },
+  "lounge-table": {
+   "w": 54,
+   "h": 30
+  },
+  "sleep-pod": {
+   "w": 88,
+   "h": 88
+  },
+  "rocket": {
+   "w": 68,
+   "h": 118
+  },
+  "planter": {
+   "w": 44,
+   "h": 48
+  },
+  "bio-tube": {
+   "w": 40,
+   "h": 86
+  },
+  "robot": {
+   "w": 26,
+   "h": 40
+  },
+  "crates": {
+   "w": 45,
+   "h": 49
+  },
+  "printer-working": {
+   "w": 46,
+   "h": 51,
+   "tray": [
+    [22.7, 47.3],
+    [53, 61],
+    [36.1, 68.6],
+    [5.8, 54.9]
+   ]
+  },
+  "filing-closed": {
+   "w": 36,
+   "h": 103
+  },
+  "coffee-off": {
+   "w": 26,
+   "h": 33
+  },
+  "coffee-on": {
+   "w": 26,
+   "h": 33
+  },
+  "filing-open": {
+   "w": 47,
+   "h": 103
+  },
+  "printer-broken": {
+   "w": 46,
+   "h": 51
+  },
+  "days-sign": {
+   "w": 54,
+   "h": 68
+  }
+ },
+ "furniture": [
+  {
+   "id": "chair-1",
+   "sprite": "chair-captain",
+   "x": 55.28,
+   "y": 70.07,
+   "rank": 40,
+   "hides": [17.39, 11.9, 18.41, 12.06]
+  },
+  {
+   "id": "desk-1",
+   "sprite": "console-captain",
+   "x": 52.65,
+   "y": 73.85,
+   "rank": 44,
+   "hides": [16.65, 13.05, 19.15, 14.18]
+  },
+  {
+   "id": "chair-2",
+   "sprite": "chair-white",
+   "x": 56.95,
+   "y": 52.31,
+   "rank": 23,
+   "hides": [12.09, 5.8, 13.11, 5.96]
+  },
+  {
+   "id": "desk-2",
+   "sprite": "console",
+   "x": 54.36,
+   "y": 56.09,
+   "rank": 26,
+   "hides": [11.35, 6.95, 13.85, 8.08]
+  },
+  {
+   "id": "chair-3",
+   "sprite": "chair-blue",
+   "x": 50.51,
+   "y": 47.48,
+   "rank": 15,
+   "hides": [8.99, 5.8, 10.01, 5.96]
+  },
+  {
+   "id": "desk-3",
+   "sprite": "console",
+   "x": 47.92,
+   "y": 51.26,
+   "rank": 20,
+   "hides": [8.25, 6.95, 10.75, 8.08]
+  },
+  {
+   "id": "chair-4",
+   "sprite": "chair-white",
+   "x": 44.07,
+   "y": 42.66,
+   "rank": 9,
+   "hides": [5.89, 5.8, 6.91, 5.96]
+  },
+  {
+   "id": "desk-4",
+   "sprite": "console",
+   "x": 41.48,
+   "y": 46.43,
+   "rank": 12,
+   "hides": [5.15, 6.95, 7.65, 8.08]
+  },
+  {
+   "id": "chair-5",
+   "sprite": "chair-blue",
+   "x": 37.63,
+   "y": 37.83,
+   "rank": 5,
+   "hides": [2.79, 5.8, 3.81, 5.96]
+  },
+  {
+   "id": "desk-5",
+   "sprite": "console",
+   "x": 35.04,
+   "y": 41.6,
+   "rank": 7,
+   "hides": [2.05, 6.95, 4.55, 8.08]
+  },
+  {
+   "id": "chair-6",
+   "sprite": "chair-white",
+   "x": 64.22,
+   "y": 46.86,
+   "rank": 14,
+   "hides": [12.09, 2.3, 13.11, 2.46]
+  },
+  {
+   "id": "desk-6",
+   "sprite": "console",
+   "x": 61.63,
+   "y": 50.64,
+   "rank": 18,
+   "hides": [11.35, 3.45, 13.85, 4.58]
+  },
+  {
+   "id": "chair-7",
+   "sprite": "chair-blue",
+   "x": 57.78,
+   "y": 42.03,
+   "rank": 8,
+   "hides": [8.99, 2.3, 10.01, 2.46]
+  },
+  {
+   "id": "desk-7",
+   "sprite": "console",
+   "x": 55.19,
+   "y": 45.81,
+   "rank": 11,
+   "hides": [8.25, 3.45, 10.75, 4.58]
+  },
+  {
+   "id": "chair-8",
+   "sprite": "chair-white",
+   "x": 51.34,
+   "y": 37.2,
+   "rank": 4,
+   "hides": [5.89, 2.3, 6.91, 2.46]
+  },
+  {
+   "id": "desk-8",
+   "sprite": "console",
+   "x": 48.75,
+   "y": 40.98,
+   "rank": 6,
+   "hides": [5.15, 3.45, 7.65, 4.58]
+  },
+  {
+   "id": "chair-9",
+   "sprite": "chair-blue",
+   "x": 44.9,
+   "y": 32.37,
+   "rank": 2,
+   "hides": [2.79, 2.3, 3.81, 2.46]
+  },
+  {
+   "id": "desk-9",
+   "sprite": "console",
+   "x": 42.31,
+   "y": 36.15,
+   "rank": 3,
+   "hides": [2.05, 3.45, 4.55, 4.58]
+  },
+  {
+   "id": "chair-10",
+   "sprite": "chair-white-turned",
+   "x": 31.99,
+   "y": 49.67,
+   "rank": 19,
+   "hides": [5.3, 10.89, 5.46, 11.91]
+  },
+  {
+   "id": "desk-10",
+   "sprite": "console-turned",
+   "x": 34.63,
+   "y": 53.44,
+   "rank": 22,
+   "hides": [6.45, 10.15, 7.58, 12.65]
+  },
+  {
+   "id": "chair-11",
+   "sprite": "chair-blue-turned",
+   "x": 25.55,
+   "y": 54.49,
+   "rank": 25,
+   "hides": [5.3, 13.99, 5.46, 15.01]
+  },
+  {
+   "id": "desk-11",
+   "sprite": "console-turned",
+   "x": 28.19,
+   "y": 58.27,
+   "rank": 28,
+   "hides": [6.45, 13.25, 7.58, 15.75]
+  },
+  {
+   "id": "chair-12",
+   "sprite": "chair-white-turned",
+   "x": 24.31,
+   "y": 43.9,
+   "rank": 10,
+   "hides": [1.6, 10.89, 1.76, 11.91]
+  },
+  {
+   "id": "desk-12",
+   "sprite": "console-turned",
+   "x": 26.94,
+   "y": 47.68,
+   "rank": 13,
+   "hides": [2.75, 10.15, 3.88, 12.65]
+  },
+  {
+   "id": "chair-13",
+   "sprite": "chair-blue-turned",
+   "x": 17.87,
+   "y": 48.73,
+   "rank": 17,
+   "hides": [1.6, 13.99, 1.76, 15.01]
+  },
+  {
+   "id": "desk-13",
+   "sprite": "console-turned",
+   "x": 20.5,
+   "y": 52.5,
+   "rank": 21,
+   "hides": [2.75, 13.25, 3.88, 15.75]
+  },
+  {
+   "id": "chair-14",
+   "sprite": "chair-white-turned",
+   "x": 19.12,
+   "y": 59.32,
+   "rank": 30,
+   "hides": [5.3, 17.09, 5.46, 18.11]
+  },
+  {
+   "id": "desk-14",
+   "sprite": "console-turned",
+   "x": 21.75,
+   "y": 63.1,
+   "rank": 33,
+   "hides": [6.45, 16.35, 7.58, 18.85]
+  },
+  {
+   "id": "chair-15",
+   "sprite": "chair-blue-turned",
+   "x": 11.43,
+   "y": 53.56,
+   "rank": 24,
+   "hides": [1.6, 17.09, 1.76, 18.11]
+  },
+  {
+   "id": "desk-15",
+   "sprite": "console-turned",
+   "x": 14.07,
+   "y": 57.33,
+   "rank": 27,
+   "hides": [2.75, 16.35, 3.88, 18.85]
+  },
+  {
+   "id": "chair-16",
+   "sprite": "chair-white",
+   "x": 32.44,
+   "y": 66.65,
+   "rank": 37,
+   "hides": [10.79, 16.3, 11.81, 16.46]
+  },
+  {
+   "id": "desk-16",
+   "sprite": "console",
+   "x": 29.85,
+   "y": 70.42,
+   "rank": 39,
+   "hides": [10.05, 17.45, 12.55, 18.58]
+  },
+  {
+   "id": "chair-17",
+   "sprite": "chair-blue",
+   "x": 39.29,
+   "y": 71.79,
+   "rank": 43,
+   "hides": [14.09, 16.3, 15.11, 16.46]
+  },
+  {
+   "id": "desk-17",
+   "sprite": "console",
+   "x": 36.71,
+   "y": 75.56,
+   "rank": 46,
+   "hides": [13.35, 17.45, 15.85, 18.58]
+  },
+  {
+   "id": "holo-table",
+   "sprite": "holo-table",
+   "x": 45.85,
+   "y": 65.28,
+   "rank": 34,
+   "hides": [11.1, 10.1, 14.9, 13.9]
+  },
+  {
+   "id": "stool-1",
+   "sprite": "stool",
+   "x": 85.1,
+   "y": 60.75,
+   "rank": 32,
+   "hides": [21.9, 2, 22.2, 2.3]
+  },
+  {
+   "id": "stool-2",
+   "sprite": "stool",
+   "x": 87.39,
+   "y": 62.47,
+   "rank": 35,
+   "hides": [23, 2, 23.3, 2.3]
+  },
+  {
+   "id": "stool-3",
+   "sprite": "stool",
+   "x": 89.67,
+   "y": 64.18,
+   "rank": 36,
+   "hides": [24.1, 2, 24.4, 2.3]
+  },
+  {
+   "id": "sofa",
+   "sprite": "sofa",
+   "x": 75.13,
+   "y": 73.85,
+   "rank": 42,
+   "hides": [20.65, 6.95, 24.95, 7.35]
+  },
+  {
+   "id": "lounge-table",
+   "sprite": "lounge-table",
+   "x": 70.15,
+   "y": 73.84,
+   "rank": 47,
+   "hides": [21.9, 9.2, 23.7, 11]
+  },
+  {
+   "id": "sleep-pod",
+   "sprite": "sleep-pod",
+   "x": 64.96,
+   "y": 84.29,
+   "rank": 50,
+   "hides": [22.5, 13.1, 25.5, 14.5]
+  },
+  {
+   "id": "ship-it-poster",
+   "sprite": "rocket",
+   "x": 58.31,
+   "y": 87.24,
+   "rank": 51,
+   "hides": [22.8, 15.8, 24.6, 17.6]
+  },
+  {
+   "id": "plant-1",
+   "sprite": "planter",
+   "x": 84.69,
+   "y": 70.57,
+   "rank": 41,
+   "hides": [24.15, 4.85, 25.65, 5.55]
+  },
+  {
+   "id": "plant-2",
+   "sprite": "bio-tube",
+   "x": 43.77,
+   "y": 26.64,
+   "rank": 1,
+   "hides": [0.3, 0.3, 1.7, 1.7]
+  },
+  {
+   "id": "plant-3",
+   "sprite": "planter",
+   "x": 22.37,
+   "y": 67.77,
+   "rank": 38,
+   "hides": [8.25, 18.95, 9.75, 19.65]
+  },
+  {
+   "id": "plant-4",
+   "sprite": "bio-tube",
+   "x": 67.45,
+   "y": 59.67,
+   "rank": 31,
+   "hides": [16.6, 5.2, 18, 6.6]
+  },
+  {
+   "id": "plant-5",
+   "sprite": "planter",
+   "x": 39.41,
+   "y": 80.54,
+   "rank": 48,
+   "hides": [16.45, 18.95, 17.95, 19.65]
+  },
+  {
+   "id": "robot",
+   "sprite": "robot",
+   "x": 44.6,
+   "y": 73.37,
+   "rank": 45,
+   "hides": [16, 15.65, 16.8, 16.35]
+  },
+  {
+   "id": "crates",
+   "sprite": "crates",
+   "x": 56.8,
+   "y": 92.54,
+   "rank": 52,
+   "hides": [24.7, 18.2, 25.7, 19.7]
+  },
+  {
+   "id": "printer-1",
+   "sprite": "printer-working",
+   "x": 50.31,
+   "y": 82.26,
+   "rank": 49,
+   "hides": [19.8, 16.7, 21, 17.9]
+  },
+  {
+   "id": "filing-1",
+   "sprite": "filing-closed",
+   "x": 73.89,
+   "y": 47.52,
+   "rank": 16,
+   "hides": [14.5, 0.1, 15.5, 0.95]
+  },
+  {
+   "id": "coffee",
+   "sprite": "coffee-off",
+   "x": 89.26,
+   "y": 53.84,
+   "rank": 29,
+   "hides": [21.9, 0.15, 22.7, 0.9]
+  }
+ ],
+ "spots": [
+  {
+   "id": "spot-1",
+   "type": "desk",
+   "x": 55.11,
+   "y": 67.91,
+   "face": "front-left",
+   "desk": "desk-1",
+   "floor": [17.9, 12.44]
+  },
+  {
+   "id": "spot-2",
+   "type": "desk",
+   "x": 56.77,
+   "y": 50.15,
+   "face": "front-left",
+   "desk": "desk-2",
+   "floor": [12.6, 6.34]
+  },
+  {
+   "id": "spot-3",
+   "type": "desk",
+   "x": 50.33,
+   "y": 45.32,
+   "face": "front-left",
+   "desk": "desk-3",
+   "floor": [9.5, 6.34]
+  },
+  {
+   "id": "spot-4",
+   "type": "desk",
+   "x": 43.89,
+   "y": 40.49,
+   "face": "front-left",
+   "desk": "desk-4",
+   "floor": [6.4, 6.34]
+  },
+  {
+   "id": "spot-5",
+   "type": "desk",
+   "x": 37.45,
+   "y": 35.66,
+   "face": "front-left",
+   "desk": "desk-5",
+   "floor": [3.3, 6.34]
+  },
+  {
+   "id": "spot-6",
+   "type": "desk",
+   "x": 64.04,
+   "y": 44.7,
+   "face": "front-left",
+   "desk": "desk-6",
+   "floor": [12.6, 2.84]
+  },
+  {
+   "id": "spot-7",
+   "type": "desk",
+   "x": 57.6,
+   "y": 39.87,
+   "face": "front-left",
+   "desk": "desk-7",
+   "floor": [9.5, 2.84]
+  },
+  {
+   "id": "spot-8",
+   "type": "desk",
+   "x": 51.16,
+   "y": 35.04,
+   "face": "front-left",
+   "desk": "desk-8",
+   "floor": [6.4, 2.84]
+  },
+  {
+   "id": "spot-9",
+   "type": "desk",
+   "x": 44.72,
+   "y": 30.21,
+   "face": "front-left",
+   "desk": "desk-9",
+   "floor": [3.3, 2.84]
+  },
+  {
+   "id": "spot-10",
+   "type": "desk",
+   "x": 32.22,
+   "y": 47.5,
+   "face": "front-right",
+   "desk": "desk-10",
+   "floor": [5.84, 11.4]
+  },
+  {
+   "id": "spot-11",
+   "type": "desk",
+   "x": 25.78,
+   "y": 52.33,
+   "face": "front-right",
+   "desk": "desk-11",
+   "floor": [5.84, 14.5]
+  },
+  {
+   "id": "spot-12",
+   "type": "desk",
+   "x": 24.53,
+   "y": 41.74,
+   "face": "front-right",
+   "desk": "desk-12",
+   "floor": [2.1399999999999997, 11.4]
+  },
+  {
+   "id": "spot-13",
+   "type": "desk",
+   "x": 18.1,
+   "y": 46.57,
+   "face": "front-right",
+   "desk": "desk-13",
+   "floor": [2.1399999999999997, 14.5]
+  },
+  {
+   "id": "spot-14",
+   "type": "desk",
+   "x": 19.34,
+   "y": 57.16,
+   "face": "front-right",
+   "desk": "desk-14",
+   "floor": [5.84, 17.6]
+  },
+  {
+   "id": "spot-15",
+   "type": "desk",
+   "x": 11.66,
+   "y": 51.4,
+   "face": "front-right",
+   "desk": "desk-15",
+   "floor": [2.1399999999999997, 17.6]
+  },
+  {
+   "id": "spot-16",
+   "type": "desk",
+   "x": 32.26,
+   "y": 64.48,
+   "face": "front-left",
+   "desk": "desk-16",
+   "floor": [11.3, 16.84]
+  },
+  {
+   "id": "spot-17",
+   "type": "desk",
+   "x": 39.12,
+   "y": 69.62,
+   "face": "front-left",
+   "desk": "desk-17",
+   "floor": [14.6, 16.84]
+  },
+  {
+   "id": "deck-1",
+   "type": "standing",
+   "x": 40.45,
+   "y": 57.98,
+   "face": "front-right",
+   "floor": [10.4, 12]
+  },
+  {
+   "id": "deck-2",
+   "type": "standing",
+   "x": 40.24,
+   "y": 66.24,
+   "face": "rear-right",
+   "floor": [13, 14.7]
+  },
+  {
+   "id": "deck-3",
+   "type": "standing",
+   "x": 51.25,
+   "y": 66.08,
+   "face": "rear-left",
+   "floor": [15.6, 12]
+  },
+  {
+   "id": "deck-4",
+   "type": "standing",
+   "x": 46.26,
+   "y": 56.11,
+   "face": "front-left",
+   "floor": [11.2, 10]
+  },
+  {
+   "id": "deck-5",
+   "type": "standing",
+   "x": 37.54,
+   "y": 61.72,
+   "face": "rear-right",
+   "floor": [10.9, 13.9]
+  },
+  {
+   "id": "deck-6",
+   "type": "standing",
+   "x": 54.15,
+   "y": 60.79,
+   "face": "front-left",
+   "floor": [14.6, 9.6]
+  },
+  {
+   "id": "deck-7",
+   "type": "standing",
+   "x": 85.1,
+   "y": 58.35,
+   "face": "front-left",
+   "floor": [22.2, 2.3]
+  },
+  {
+   "id": "deck-8",
+   "type": "standing",
+   "x": 87.39,
+   "y": 60.07,
+   "face": "front-left",
+   "floor": [23.3, 2.3]
+  },
+  {
+   "id": "deck-9",
+   "type": "standing",
+   "x": 89.67,
+   "y": 61.78,
+   "face": "front-left",
+   "floor": [24.4, 2.3]
+  },
+  {
+   "id": "deck-10",
+   "type": "standing",
+   "x": 72.12,
+   "y": 66.98,
+   "face": "front-left",
+   "floor": [21.6, 7.95]
+  },
+  {
+   "id": "deck-11",
+   "type": "standing",
+   "x": 74.61,
+   "y": 68.85,
+   "face": "front-left",
+   "floor": [22.8, 7.95]
+  },
+  {
+   "id": "deck-12",
+   "type": "standing",
+   "x": 77.11,
+   "y": 70.72,
+   "face": "front-left",
+   "floor": [24, 7.95]
+  },
+  {
+   "id": "deck-13",
+   "type": "standing",
+   "x": 74.09,
+   "y": 51.13,
+   "face": "rear-right",
+   "floor": [16.3, 1.7]
+  },
+  {
+   "id": "deck-14",
+   "type": "standing",
+   "x": 76.38,
+   "y": 52.84,
+   "face": "rear-right",
+   "floor": [17.4, 1.7]
+  },
+  {
+   "id": "deck-15",
+   "type": "standing",
+   "x": 24.35,
+   "y": 39.99,
+   "face": "rear-left",
+   "floor": [0.75, 10.1]
+  },
+  {
+   "id": "deck-16",
+   "type": "standing",
+   "x": 47.09,
+   "y": 77.92,
+   "face": "front-right",
+   "floor": [18.4, 16.8]
+  },
+  {
+   "id": "spot-coffee-1",
+   "type": "coffee",
+   "x": 85.31,
+   "y": 59.54,
+   "face": "rear-right",
+   "floor": [21.7, 1.7]
+  },
+  {
+   "id": "spot-coffee-2",
+   "type": "coffee",
+   "x": 81.78,
+   "y": 61.56,
+   "face": "front-left",
+   "floor": [21.5, 3.2]
+  },
+  {
+   "id": "spot-water-1",
+   "type": "water",
+   "x": 92.79,
+   "y": 64.84,
+   "face": "rear-right",
+   "floor": [25.2, 1.6]
+  },
+  {
+   "id": "spot-water-2",
+   "type": "water",
+   "x": 86.56,
+   "y": 66.39,
+   "face": "front-left",
+   "floor": [24.2, 3.6]
+  },
+  {
+   "id": "spot-filing",
+   "type": "filing",
+   "x": 71.6,
+   "y": 48.95,
+   "face": "rear-right",
+   "floor": [15, 1.6]
+  },
+  {
+   "id": "spot-printer",
+   "type": "printer",
+   "x": 47.3,
+   "y": 84,
+   "face": "rear-right",
+   "floor": [20.4, 18.7]
+  }
+ ],
+ "door": {
+  "x": 81.88,
+  "y": 55.57
+ },
+ "visits": {
+  "coffee": {
+   "x": 83.44,
+   "y": 60.01
+  },
+  "filing-1": {
+   "x": 70.15,
+   "y": 50.04
+  },
+  "printer-1": {
+   "x": 47.3,
+   "y": 84
+  },
+  "plant-1": {
+   "x": 82.4,
+   "y": 67.64
+  },
+  "plant-2": {
+   "x": 42.73,
+   "y": 29.78
+  },
+  "plant-3": {
+   "x": 29.02,
+   "y": 63.75
+  },
+  "plant-4": {
+   "x": 69.11,
+   "y": 61.72
+  },
+  "plant-5": {
+   "x": 42.94,
+   "y": 81.66
+  },
+  "fire-extinguisher": {
+   "x": 6.59,
+   "y": 54.09
+  },
+  "water-cooler": {
+   "x": 89.26,
+   "y": 67.48
+  },
+  "bell": {
+   "x": 82.61,
+   "y": 59.07
+  },
+  "kanban-board": {
+   "x": 59.35,
+   "y": 39.75
+  },
+  "tv-monitor": {
+   "x": 65.79,
+   "y": 44.58
+  },
+  "ship-it-poster": {
+   "x": 52.91,
+   "y": 82.91
+  },
+  "bridge": {
+   "x": 48.55,
+   "y": 68.42
+  },
+  "lounge": {
+   "x": 67.24,
+   "y": 71.53
+  }
+ },
+ "queue": [
+  {
+   "x": 79.7,
+   "y": 59.7
+  },
+  {
+   "x": 77.52,
+   "y": 58.06
+  },
+  {
+   "x": 75.34,
+   "y": 56.42
+  },
+  {
+   "x": 73.16,
+   "y": 54.79
+  },
+  {
+   "x": 77.73,
+   "y": 61.18
+  },
+  {
+   "x": 75.55,
+   "y": 59.54
+  },
+  {
+   "x": 73.37,
+   "y": 57.9
+  },
+  {
+   "x": 71.19,
+   "y": 56.27
+  },
+  {
+   "x": 75.76,
+   "y": 62.66
+  },
+  {
+   "x": 73.58,
+   "y": 61.02
+  },
+  {
+   "x": 71.39,
+   "y": 59.38
+  },
+  {
+   "x": 69.21,
+   "y": 57.75
+  }
+ ],
+ "waypoints": [
+  {
+   "id": "W-door",
+   "x": 81.88,
+   "y": 55.57,
+   "connections": [
+    "W-1",
+    "W-2",
+    "W-3",
+    "W-4",
+    "W-5",
+    "W-6",
+    "W-7",
+    "W-8",
+    "W-23",
+    "W-25",
+    "W-46",
+    "W-55",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-deck-13",
+    "W-deck-14",
+    "W-spot-coffee-1",
+    "W-spot-coffee-2"
+   ]
+  },
+  {
+   "id": "W-1",
+   "x": 78.66,
+   "y": 57.98,
+   "connections": [
+    "W-door",
+    "W-2",
+    "W-3",
+    "W-4",
+    "W-5",
+    "W-6",
+    "W-7",
+    "W-8",
+    "W-10",
+    "W-23",
+    "W-25",
+    "W-46",
+    "W-55",
+    "W-spot-6-b",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-spot-water-1-a",
+    "W-deck-13",
+    "W-deck-14",
+    "W-spot-coffee-1",
+    "W-spot-coffee-2"
+   ]
+  },
+  {
+   "id": "W-2",
+   "x": 82.82,
+   "y": 60.47,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-3",
+    "W-4",
+    "W-5",
+    "W-7",
+    "W-8",
+    "W-10",
+    "W-25",
+    "W-46",
+    "W-55",
+    "W-spot-6-b",
+    "W-spot-coffee-1",
+    "W-spot-coffee-2"
+   ]
+  },
+  {
+   "id": "W-3",
+   "x": 73.06,
+   "y": 54.09,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-4",
+    "W-5",
+    "W-6",
+    "W-7",
+    "W-8",
+    "W-23",
+    "W-24",
+    "W-25",
+    "W-46",
+    "W-55",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-deck-13",
+    "W-deck-14",
+    "W-spot-filing"
+   ]
+  },
+  {
+   "id": "W-4",
+   "x": 69.94,
+   "y": 49.88,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-3",
+    "W-5",
+    "W-7",
+    "W-8",
+    "W-9",
+    "W-23",
+    "W-24",
+    "W-25",
+    "W-54",
+    "W-55",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-deck-7-a",
+    "W-deck-13",
+    "W-deck-14",
+    "W-spot-filing"
+   ]
+  },
+  {
+   "id": "W-5",
+   "x": 78.87,
+   "y": 63.75,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-3",
+    "W-4",
+    "W-6",
+    "W-7",
+    "W-9",
+    "W-11",
+    "W-25",
+    "W-46",
+    "W-spot-6-b",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-spot-water-1-a",
+    "W-spot-coffee-1",
+    "W-spot-coffee-2",
+    "W-spot-water-2"
+   ]
+  },
+  {
+   "id": "W-6",
+   "x": 81.99,
+   "y": 67.33,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-3",
+    "W-5",
+    "W-7",
+    "W-46",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-spot-water-1-a",
+    "W-spot-coffee-2",
+    "W-spot-water-2"
+   ]
+  },
+  {
+   "id": "W-7",
+   "x": 73.26,
+   "y": 61.41,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-3",
+    "W-4",
+    "W-5",
+    "W-6",
+    "W-10",
+    "W-11",
+    "W-25",
+    "W-39",
+    "W-40",
+    "W-46",
+    "W-47",
+    "W-55",
+    "W-spot-1-b",
+    "W-spot-6-b",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-spot-water-1-a",
+    "W-spot-coffee-2"
+   ]
+  },
+  {
+   "id": "W-8",
+   "x": 65.16,
+   "y": 55.33,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-3",
+    "W-4",
+    "W-9",
+    "W-11",
+    "W-22",
+    "W-23",
+    "W-24",
+    "W-25",
+    "W-47",
+    "W-55",
+    "W-spot-1-a",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-deck-13",
+    "W-deck-14",
+    "W-spot-filing"
+   ]
+  },
+  {
+   "id": "W-9",
+   "x": 57.27,
+   "y": 61.25,
+   "connections": [
+    "W-4",
+    "W-5",
+    "W-8",
+    "W-10",
+    "W-11",
+    "W-12",
+    "W-13",
+    "W-23",
+    "W-24",
+    "W-25",
+    "W-36",
+    "W-39",
+    "W-40",
+    "W-41",
+    "W-47",
+    "W-55",
+    "W-spot-1-a",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-deck-10-a",
+    "W-deck-11-a",
+    "W-deck-3",
+    "W-deck-6"
+   ]
+  },
+  {
+   "id": "W-10",
+   "x": 65.79,
+   "y": 67.02,
+   "connections": [
+    "W-1",
+    "W-2",
+    "W-7",
+    "W-9",
+    "W-11",
+    "W-12",
+    "W-24",
+    "W-39",
+    "W-40",
+    "W-41",
+    "W-42",
+    "W-44",
+    "W-47",
+    "W-spot-1-a",
+    "W-spot-1-b",
+    "W-spot-2-b",
+    "W-deck-10-a",
+    "W-deck-11-a",
+    "W-deck-12-a"
+   ]
+  },
+  {
+   "id": "W-11",
+   "x": 60.39,
+   "y": 63.59,
+   "connections": [
+    "W-5",
+    "W-7",
+    "W-8",
+    "W-9",
+    "W-10",
+    "W-12",
+    "W-23",
+    "W-24",
+    "W-25",
+    "W-36",
+    "W-39",
+    "W-40",
+    "W-41",
+    "W-42",
+    "W-47",
+    "W-spot-1-a",
+    "W-spot-1-b",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-deck-10-a",
+    "W-deck-11-a",
+    "W-deck-12-a",
+    "W-deck-3",
+    "W-deck-6"
+   ]
+  },
+  {
+   "id": "W-12",
+   "x": 50.62,
+   "y": 57.2,
+   "connections": [
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-13",
+    "W-14",
+    "W-spot-10-b",
+    "W-deck-4",
+    "W-deck-6"
+   ]
+  },
+  {
+   "id": "W-13",
+   "x": 43.98,
+   "y": 52.53,
+   "connections": [
+    "W-9",
+    "W-12",
+    "W-14",
+    "W-15",
+    "W-26",
+    "W-27",
+    "W-28",
+    "W-29",
+    "W-48",
+    "W-spot-10-b",
+    "W-spot-12-b",
+    "W-spot-16-a",
+    "W-deck-1",
+    "W-deck-4"
+   ]
+  },
+  {
+   "id": "W-14",
+   "x": 37.54,
+   "y": 47.7,
+   "connections": [
+    "W-12",
+    "W-13",
+    "W-15",
+    "W-16",
+    "W-29",
+    "W-48",
+    "W-spot-10-b",
+    "W-spot-12-b"
+   ]
+  },
+  {
+   "id": "W-15",
+   "x": 30.89,
+   "y": 43.03,
+   "connections": [
+    "W-13",
+    "W-14",
+    "W-16",
+    "W-29",
+    "W-spot-10-b",
+    "W-spot-12-b",
+    "W-deck-15"
+   ]
+  },
+  {
+   "id": "W-16",
+   "x": 26.53,
+   "y": 39.44,
+   "connections": [
+    "W-14",
+    "W-15",
+    "W-17",
+    "W-18",
+    "W-19",
+    "W-29",
+    "W-33",
+    "W-34",
+    "W-51",
+    "W-spot-5-a",
+    "W-spot-9-a",
+    "W-spot-10-b",
+    "W-spot-12-b",
+    "W-deck-15"
+   ]
+  },
+  {
+   "id": "W-17",
+   "x": 33.59,
+   "y": 34.15,
+   "connections": [
+    "W-16",
+    "W-18",
+    "W-19",
+    "W-33",
+    "W-51",
+    "W-spot-5-a",
+    "W-spot-9-a",
+    "W-spot-12-b"
+   ]
+  },
+  {
+   "id": "W-18",
+   "x": 39.82,
+   "y": 29.47,
+   "connections": [
+    "W-16",
+    "W-17",
+    "W-19",
+    "W-51",
+    "W-spot-5-a",
+    "W-spot-9-a"
+   ]
+  },
+  {
+   "id": "W-19",
+   "x": 35.98,
+   "y": 33.91,
+   "connections": [
+    "W-16",
+    "W-17",
+    "W-18",
+    "W-20",
+    "W-21",
+    "W-51",
+    "W-spot-5-a",
+    "W-spot-9-a"
+   ]
+  },
+  {
+   "id": "W-20",
+   "x": 42.73,
+   "y": 38.98,
+   "connections": [
+    "W-19",
+    "W-21",
+    "W-22",
+    "W-52",
+    "W-spot-4-a",
+    "W-spot-5-b"
+   ]
+  },
+  {
+   "id": "W-21",
+   "x": 49.17,
+   "y": 43.81,
+   "connections": [
+    "W-19",
+    "W-20",
+    "W-22",
+    "W-23",
+    "W-53",
+    "W-spot-3-a",
+    "W-spot-4-b"
+   ]
+  },
+  {
+   "id": "W-22",
+   "x": 55.61,
+   "y": 48.63,
+   "connections": [
+    "W-8",
+    "W-20",
+    "W-21",
+    "W-23",
+    "W-54",
+    "W-spot-2-a",
+    "W-spot-3-b"
+   ]
+  },
+  {
+   "id": "W-23",
+   "x": 62.36,
+   "y": 53.7,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-3",
+    "W-4",
+    "W-8",
+    "W-9",
+    "W-11",
+    "W-21",
+    "W-22",
+    "W-24",
+    "W-25",
+    "W-47",
+    "W-55",
+    "W-spot-1-a",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-spot-filing"
+   ]
+  },
+  {
+   "id": "W-24",
+   "x": 59.76,
+   "y": 56.89,
+   "connections": [
+    "W-3",
+    "W-4",
+    "W-8",
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-23",
+    "W-25",
+    "W-39",
+    "W-47",
+    "W-55",
+    "W-spot-1-a",
+    "W-spot-1-b",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-deck-6"
+   ]
+  },
+  {
+   "id": "W-25",
+   "x": 65.99,
+   "y": 52.22,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-3",
+    "W-4",
+    "W-5",
+    "W-7",
+    "W-8",
+    "W-9",
+    "W-11",
+    "W-23",
+    "W-24",
+    "W-47",
+    "W-55",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-deck-13",
+    "W-deck-14",
+    "W-spot-filing"
+   ]
+  },
+  {
+   "id": "W-26",
+   "x": 40.03,
+   "y": 55.18,
+   "connections": [
+    "W-13",
+    "W-27",
+    "W-28",
+    "W-48",
+    "W-spot-16-a",
+    "W-deck-1",
+    "W-deck-5"
+   ]
+  },
+  {
+   "id": "W-27",
+   "x": 35.46,
+   "y": 58.6,
+   "connections": [
+    "W-13",
+    "W-26",
+    "W-28",
+    "W-35",
+    "W-48",
+    "W-spot-16-a",
+    "W-spot-16-b",
+    "W-deck-1",
+    "W-deck-5"
+   ]
+  },
+  {
+   "id": "W-28",
+   "x": 29.85,
+   "y": 62.5,
+   "connections": [
+    "W-13",
+    "W-26",
+    "W-27",
+    "W-35",
+    "W-36",
+    "W-48",
+    "W-spot-16-a",
+    "W-deck-2",
+    "W-deck-5"
+   ]
+  },
+  {
+   "id": "W-29",
+   "x": 33.59,
+   "y": 45.36,
+   "connections": [
+    "W-13",
+    "W-14",
+    "W-15",
+    "W-16",
+    "W-30",
+    "W-31",
+    "W-spot-10-b",
+    "W-spot-12-b",
+    "W-deck-15"
+   ]
+  },
+  {
+   "id": "W-30",
+   "x": 26.53,
+   "y": 50.66,
+   "connections": [
+    "W-29",
+    "W-31",
+    "W-32",
+    "W-spot-10-a",
+    "W-spot-11-b"
+   ]
+  },
+  {
+   "id": "W-31",
+   "x": 20.3,
+   "y": 55.33,
+   "connections": [
+    "W-29",
+    "W-30",
+    "W-32",
+    "W-spot-11-a",
+    "W-spot-14-b"
+   ]
+  },
+  {
+   "id": "W-32",
+   "x": 13.23,
+   "y": 60.32,
+   "connections": [
+    "W-30",
+    "W-31",
+    "W-50",
+    "W-spot-14-a",
+    "W-spot-15-a"
+   ]
+  },
+  {
+   "id": "W-33",
+   "x": 18.84,
+   "y": 44.9,
+   "connections": [
+    "W-16",
+    "W-17",
+    "W-34",
+    "W-spot-5-a",
+    "W-spot-12-a",
+    "W-spot-13-b",
+    "W-deck-15"
+   ]
+  },
+  {
+   "id": "W-34",
+   "x": 12.61,
+   "y": 49.57,
+   "connections": [
+    "W-16",
+    "W-33",
+    "W-spot-13-a",
+    "W-spot-15-b"
+   ]
+  },
+  {
+   "id": "W-35",
+   "x": 36.71,
+   "y": 65.77,
+   "connections": [
+    "W-27",
+    "W-28",
+    "W-36",
+    "W-49",
+    "W-spot-16-b",
+    "W-spot-17-a",
+    "W-deck-2",
+    "W-deck-5"
+   ]
+  },
+  {
+   "id": "W-36",
+   "x": 44.18,
+   "y": 70.76,
+   "connections": [
+    "W-9",
+    "W-11",
+    "W-28",
+    "W-35",
+    "W-42",
+    "W-44",
+    "W-47",
+    "W-49",
+    "W-spot-1-a",
+    "W-deck-2",
+    "W-deck-3"
+   ]
+  },
+  {
+   "id": "W-37",
+   "x": 41.9,
+   "y": 76.52,
+   "connections": [
+    "W-42",
+    "W-43",
+    "W-44",
+    "W-45",
+    "W-49",
+    "W-spot-17-b",
+    "W-deck-16",
+    "W-spot-printer"
+   ]
+  },
+  {
+   "id": "W-38",
+   "x": 30.48,
+   "y": 73.56,
+   "connections": [
+    "W-spot-16-b",
+    "W-spot-17-a"
+   ]
+  },
+  {
+   "id": "W-39",
+   "x": 61.63,
+   "y": 70.76,
+   "connections": [
+    "W-7",
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-24",
+    "W-40",
+    "W-41",
+    "W-42",
+    "W-44",
+    "W-47",
+    "W-spot-1-b",
+    "W-spot-2-b",
+    "W-deck-10-a"
+   ]
+  },
+  {
+   "id": "W-40",
+   "x": 62.05,
+   "y": 73.56,
+   "connections": [
+    "W-7",
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-39",
+    "W-41",
+    "W-42",
+    "W-43",
+    "W-44",
+    "W-45",
+    "W-47",
+    "W-spot-1-b",
+    "W-deck-10-a"
+   ]
+  },
+  {
+   "id": "W-41",
+   "x": 63.92,
+   "y": 75.59,
+   "connections": [
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-39",
+    "W-40",
+    "W-42",
+    "W-43",
+    "W-44",
+    "W-47",
+    "W-spot-1-b"
+   ]
+  },
+  {
+   "id": "W-42",
+   "x": 57.48,
+   "y": 79.48,
+   "connections": [
+    "W-10",
+    "W-11",
+    "W-36",
+    "W-37",
+    "W-39",
+    "W-40",
+    "W-41",
+    "W-43",
+    "W-44",
+    "W-49",
+    "W-spot-1-b",
+    "W-deck-10-a",
+    "W-deck-16"
+   ]
+  },
+  {
+   "id": "W-43",
+   "x": 50.21,
+   "y": 86.8,
+   "connections": [
+    "W-37",
+    "W-40",
+    "W-41",
+    "W-42",
+    "W-45",
+    "W-spot-printer"
+   ]
+  },
+  {
+   "id": "W-44",
+   "x": 54.57,
+   "y": 77.92,
+   "connections": [
+    "W-10",
+    "W-36",
+    "W-37",
+    "W-39",
+    "W-40",
+    "W-41",
+    "W-42",
+    "W-49",
+    "W-spot-1-b",
+    "W-deck-10-a",
+    "W-deck-16"
+   ]
+  },
+  {
+   "id": "W-45",
+   "x": 43.56,
+   "y": 81.82,
+   "connections": [
+    "W-37",
+    "W-40",
+    "W-43",
+    "W-49",
+    "W-spot-17-b",
+    "W-deck-16",
+    "W-spot-printer"
+   ]
+  },
+  {
+   "id": "W-46",
+   "x": 78.46,
+   "y": 68.42,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-3",
+    "W-5",
+    "W-6",
+    "W-7",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-spot-coffee-2",
+    "W-spot-water-2"
+   ]
+  },
+  {
+   "id": "W-47",
+   "x": 55.4,
+   "y": 64.84,
+   "connections": [
+    "W-7",
+    "W-8",
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-23",
+    "W-24",
+    "W-25",
+    "W-36",
+    "W-39",
+    "W-40",
+    "W-41",
+    "W-spot-1-a",
+    "W-spot-2-b",
+    "W-deck-10-a",
+    "W-deck-3",
+    "W-deck-6"
+   ]
+  },
+  {
+   "id": "W-48",
+   "x": 43.98,
+   "y": 54.71,
+   "connections": [
+    "W-13",
+    "W-14",
+    "W-26",
+    "W-27",
+    "W-28",
+    "W-spot-10-b",
+    "W-spot-16-a",
+    "W-deck-1",
+    "W-deck-5"
+   ]
+  },
+  {
+   "id": "W-49",
+   "x": 49.38,
+   "y": 74.65,
+   "connections": [
+    "W-35",
+    "W-36",
+    "W-37",
+    "W-42",
+    "W-44",
+    "W-45",
+    "W-deck-16"
+   ]
+  },
+  {
+   "id": "W-50",
+   "x": 17.6,
+   "y": 63.9,
+   "connections": [
+    "W-32",
+    "W-spot-14-a",
+    "W-spot-15-a"
+   ]
+  },
+  {
+   "id": "W-51",
+   "x": 43.35,
+   "y": 29.01,
+   "connections": [
+    "W-16",
+    "W-17",
+    "W-18",
+    "W-19",
+    "W-52",
+    "W-53",
+    "W-spot-5-a",
+    "W-spot-9-a"
+   ]
+  },
+  {
+   "id": "W-52",
+   "x": 50.52,
+   "y": 33.13,
+   "connections": [
+    "W-20",
+    "W-51",
+    "W-53",
+    "W-54",
+    "W-spot-8-a",
+    "W-spot-9-b"
+   ]
+  },
+  {
+   "id": "W-53",
+   "x": 56.96,
+   "y": 37.96,
+   "connections": [
+    "W-21",
+    "W-51",
+    "W-52",
+    "W-54",
+    "W-55",
+    "W-spot-7-a",
+    "W-spot-8-b"
+   ]
+  },
+  {
+   "id": "W-54",
+   "x": 63.4,
+   "y": 42.79,
+   "connections": [
+    "W-4",
+    "W-22",
+    "W-52",
+    "W-53",
+    "W-55",
+    "W-spot-6-a",
+    "W-spot-7-b",
+    "W-spot-filing"
+   ]
+  },
+  {
+   "id": "W-55",
+   "x": 69.73,
+   "y": 47.86,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-3",
+    "W-4",
+    "W-7",
+    "W-8",
+    "W-9",
+    "W-23",
+    "W-24",
+    "W-25",
+    "W-53",
+    "W-54",
+    "W-spot-2-b",
+    "W-spot-6-b",
+    "W-deck-13",
+    "W-deck-14",
+    "W-spot-filing"
+   ]
+  },
+  {
+   "id": "W-spot-1-a",
+   "x": 51.47,
+   "y": 67.62,
+   "connections": [
+    "W-spot-1",
+    "W-8",
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-23",
+    "W-24",
+    "W-36",
+    "W-47",
+    "W-spot-2-b",
+    "W-deck-3"
+   ]
+  },
+  {
+   "id": "W-spot-1-b",
+   "x": 58.74,
+   "y": 73.08,
+   "connections": [
+    "W-spot-1",
+    "W-7",
+    "W-10",
+    "W-11",
+    "W-24",
+    "W-39",
+    "W-40",
+    "W-41",
+    "W-42",
+    "W-44",
+    "W-deck-10-a"
+   ]
+  },
+  {
+   "id": "W-spot-2-a",
+   "x": 53.14,
+   "y": 49.87,
+   "connections": [
+    "W-spot-2",
+    "W-22",
+    "W-spot-3-b",
+    "W-deck-4"
+   ]
+  },
+  {
+   "id": "W-spot-2-b",
+   "x": 60.41,
+   "y": 55.32,
+   "connections": [
+    "W-spot-2",
+    "W-door",
+    "W-3",
+    "W-4",
+    "W-8",
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-23",
+    "W-24",
+    "W-25",
+    "W-39",
+    "W-47",
+    "W-55",
+    "W-spot-1-a",
+    "W-spot-6-b",
+    "W-deck-6"
+   ]
+  },
+  {
+   "id": "W-spot-3-a",
+   "x": 46.7,
+   "y": 45.04,
+   "connections": [
+    "W-spot-3",
+    "W-21",
+    "W-spot-4-b"
+   ]
+  },
+  {
+   "id": "W-spot-3-b",
+   "x": 53.97,
+   "y": 50.49,
+   "connections": [
+    "W-spot-3",
+    "W-22",
+    "W-spot-2-a",
+    "W-deck-4"
+   ]
+  },
+  {
+   "id": "W-spot-4-a",
+   "x": 40.26,
+   "y": 40.21,
+   "connections": [
+    "W-spot-4",
+    "W-20",
+    "W-spot-5-b"
+   ]
+  },
+  {
+   "id": "W-spot-4-b",
+   "x": 47.53,
+   "y": 45.66,
+   "connections": [
+    "W-spot-4",
+    "W-21",
+    "W-spot-3-a"
+   ]
+  },
+  {
+   "id": "W-spot-5-a",
+   "x": 33.82,
+   "y": 35.38,
+   "connections": [
+    "W-spot-5",
+    "W-16",
+    "W-17",
+    "W-18",
+    "W-19",
+    "W-33",
+    "W-51",
+    "W-spot-9-a",
+    "W-deck-15"
+   ]
+  },
+  {
+   "id": "W-spot-5-b",
+   "x": 41.09,
+   "y": 40.83,
+   "connections": [
+    "W-spot-5",
+    "W-20",
+    "W-spot-4-a"
+   ]
+  },
+  {
+   "id": "W-spot-6-a",
+   "x": 60.41,
+   "y": 44.41,
+   "connections": [
+    "W-spot-6",
+    "W-54",
+    "W-spot-7-b"
+   ]
+  },
+  {
+   "id": "W-spot-6-b",
+   "x": 67.68,
+   "y": 49.87,
+   "connections": [
+    "W-spot-6",
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-3",
+    "W-4",
+    "W-5",
+    "W-7",
+    "W-8",
+    "W-9",
+    "W-11",
+    "W-23",
+    "W-24",
+    "W-25",
+    "W-55",
+    "W-spot-2-b",
+    "W-deck-13",
+    "W-deck-14",
+    "W-spot-filing"
+   ]
+  },
+  {
+   "id": "W-spot-7-a",
+   "x": 53.97,
+   "y": 39.58,
+   "connections": [
+    "W-spot-7",
+    "W-53",
+    "W-spot-8-b"
+   ]
+  },
+  {
+   "id": "W-spot-7-b",
+   "x": 61.24,
+   "y": 45.04,
+   "connections": [
+    "W-spot-7",
+    "W-54",
+    "W-spot-6-a"
+   ]
+  },
+  {
+   "id": "W-spot-8-a",
+   "x": 47.53,
+   "y": 34.75,
+   "connections": [
+    "W-spot-8",
+    "W-52",
+    "W-spot-9-b"
+   ]
+  },
+  {
+   "id": "W-spot-8-b",
+   "x": 54.8,
+   "y": 40.21,
+   "connections": [
+    "W-spot-8",
+    "W-53",
+    "W-spot-7-a"
+   ]
+  },
+  {
+   "id": "W-spot-9-a",
+   "x": 41.09,
+   "y": 29.92,
+   "connections": [
+    "W-spot-9",
+    "W-16",
+    "W-17",
+    "W-18",
+    "W-19",
+    "W-51",
+    "W-spot-5-a"
+   ]
+  },
+  {
+   "id": "W-spot-9-b",
+   "x": 48.36,
+   "y": 35.38,
+   "connections": [
+    "W-spot-9",
+    "W-52",
+    "W-spot-8-a"
+   ]
+  },
+  {
+   "id": "W-spot-10-a",
+   "x": 28.58,
+   "y": 52.67,
+   "connections": [
+    "W-spot-10",
+    "W-30",
+    "W-spot-11-b"
+   ]
+  },
+  {
+   "id": "W-spot-10-b",
+   "x": 35.85,
+   "y": 47.22,
+   "connections": [
+    "W-spot-10",
+    "W-12",
+    "W-13",
+    "W-14",
+    "W-15",
+    "W-16",
+    "W-29",
+    "W-48",
+    "W-spot-12-b"
+   ]
+  },
+  {
+   "id": "W-spot-11-a",
+   "x": 22.15,
+   "y": 57.5,
+   "connections": [
+    "W-spot-11",
+    "W-31",
+    "W-spot-14-b"
+   ]
+  },
+  {
+   "id": "W-spot-11-b",
+   "x": 29.42,
+   "y": 52.05,
+   "connections": [
+    "W-spot-11",
+    "W-30",
+    "W-spot-10-a"
+   ]
+  },
+  {
+   "id": "W-spot-12-a",
+   "x": 20.9,
+   "y": 46.91,
+   "connections": [
+    "W-spot-12",
+    "W-33",
+    "W-spot-13-b"
+   ]
+  },
+  {
+   "id": "W-spot-12-b",
+   "x": 28.17,
+   "y": 41.45,
+   "connections": [
+    "W-spot-12",
+    "W-13",
+    "W-14",
+    "W-15",
+    "W-16",
+    "W-17",
+    "W-29",
+    "W-spot-10-b",
+    "W-deck-15"
+   ]
+  },
+  {
+   "id": "W-spot-13-a",
+   "x": 14.46,
+   "y": 51.73,
+   "connections": [
+    "W-spot-13",
+    "W-34",
+    "W-spot-15-b"
+   ]
+  },
+  {
+   "id": "W-spot-13-b",
+   "x": 21.73,
+   "y": 46.28,
+   "connections": [
+    "W-spot-13",
+    "W-33",
+    "W-spot-12-a"
+   ]
+  },
+  {
+   "id": "W-spot-14-a",
+   "x": 15.71,
+   "y": 62.33,
+   "connections": [
+    "W-spot-14",
+    "W-32",
+    "W-50",
+    "W-spot-15-a"
+   ]
+  },
+  {
+   "id": "W-spot-14-b",
+   "x": 22.98,
+   "y": 56.88,
+   "connections": [
+    "W-spot-14",
+    "W-31",
+    "W-spot-11-a"
+   ]
+  },
+  {
+   "id": "W-spot-15-a",
+   "x": 8.02,
+   "y": 56.56,
+   "connections": [
+    "W-spot-15",
+    "W-32",
+    "W-50",
+    "W-spot-14-a"
+   ]
+  },
+  {
+   "id": "W-spot-15-b",
+   "x": 15.29,
+   "y": 51.11,
+   "connections": [
+    "W-spot-15",
+    "W-34",
+    "W-spot-13-a"
+   ]
+  },
+  {
+   "id": "W-spot-16-a",
+   "x": 28.63,
+   "y": 64.2,
+   "connections": [
+    "W-spot-16",
+    "W-13",
+    "W-26",
+    "W-27",
+    "W-28",
+    "W-48",
+    "W-deck-5"
+   ]
+  },
+  {
+   "id": "W-spot-16-b",
+   "x": 35.9,
+   "y": 69.65,
+   "connections": [
+    "W-spot-16",
+    "W-27",
+    "W-35",
+    "W-38",
+    "W-spot-17-a",
+    "W-deck-2",
+    "W-deck-5"
+   ]
+  },
+  {
+   "id": "W-spot-17-a",
+   "x": 35.48,
+   "y": 69.34,
+   "connections": [
+    "W-spot-17",
+    "W-35",
+    "W-38",
+    "W-spot-16-b",
+    "W-deck-2",
+    "W-deck-5"
+   ]
+  },
+  {
+   "id": "W-spot-17-b",
+   "x": 42.75,
+   "y": 74.79,
+   "connections": [
+    "W-spot-17",
+    "W-37",
+    "W-45",
+    "W-deck-2",
+    "W-deck-16"
+   ]
+  },
+  {
+   "id": "W-deck-7-a",
+   "x": 83.03,
+   "y": 62.81,
+   "connections": [
+    "W-deck-7",
+    "W-1",
+    "W-3",
+    "W-4",
+    "W-5",
+    "W-6",
+    "W-7",
+    "W-46",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-spot-water-1-a",
+    "W-spot-coffee-2",
+    "W-spot-water-2"
+   ]
+  },
+  {
+   "id": "W-deck-8-a",
+   "x": 85.31,
+   "y": 64.52,
+   "connections": [
+    "W-deck-8",
+    "W-1",
+    "W-3",
+    "W-5",
+    "W-6",
+    "W-7",
+    "W-46",
+    "W-deck-7-a",
+    "W-deck-9-a",
+    "W-spot-water-1-a",
+    "W-spot-coffee-2",
+    "W-spot-water-2"
+   ]
+  },
+  {
+   "id": "W-deck-9-a",
+   "x": 87.6,
+   "y": 66.24,
+   "connections": [
+    "W-deck-9",
+    "W-1",
+    "W-3",
+    "W-5",
+    "W-6",
+    "W-7",
+    "W-46",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-spot-water-1-a",
+    "W-spot-coffee-2",
+    "W-spot-water-2"
+   ]
+  },
+  {
+   "id": "W-deck-10-a",
+   "x": 70.61,
+   "y": 70.26,
+   "connections": [
+    "W-deck-10",
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-39",
+    "W-40",
+    "W-42",
+    "W-44",
+    "W-47",
+    "W-spot-1-b",
+    "W-deck-11-a",
+    "W-deck-12-a"
+   ]
+  },
+  {
+   "id": "W-deck-11-a",
+   "x": 73.1,
+   "y": 72.13,
+   "connections": [
+    "W-deck-11",
+    "W-9",
+    "W-10",
+    "W-11",
+    "W-deck-10-a",
+    "W-deck-12-a"
+   ]
+  },
+  {
+   "id": "W-deck-12-a",
+   "x": 75.59,
+   "y": 74,
+   "connections": [
+    "W-deck-12",
+    "W-10",
+    "W-11",
+    "W-deck-10-a",
+    "W-deck-11-a"
+   ]
+  },
+  {
+   "id": "W-spot-water-1-a",
+   "x": 89.26,
+   "y": 67.48,
+   "connections": [
+    "W-spot-water-1",
+    "W-1",
+    "W-5",
+    "W-6",
+    "W-7",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-spot-coffee-2",
+    "W-spot-water-2"
+   ]
+  },
+  {
+   "id": "W-spot-1",
+   "x": 55.11,
+   "y": 67.91,
+   "connections": [
+    "W-spot-1-a",
+    "W-spot-1-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-2",
+   "x": 56.77,
+   "y": 50.15,
+   "connections": [
+    "W-spot-2-a",
+    "W-spot-2-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-3",
+   "x": 50.33,
+   "y": 45.32,
+   "connections": [
+    "W-spot-3-a",
+    "W-spot-3-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-4",
+   "x": 43.89,
+   "y": 40.49,
+   "connections": [
+    "W-spot-4-a",
+    "W-spot-4-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-5",
+   "x": 37.45,
+   "y": 35.66,
+   "connections": [
+    "W-spot-5-a",
+    "W-spot-5-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-6",
+   "x": 64.04,
+   "y": 44.7,
+   "connections": [
+    "W-spot-6-a",
+    "W-spot-6-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-7",
+   "x": 57.6,
+   "y": 39.87,
+   "connections": [
+    "W-spot-7-a",
+    "W-spot-7-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-8",
+   "x": 51.16,
+   "y": 35.04,
+   "connections": [
+    "W-spot-8-a",
+    "W-spot-8-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-9",
+   "x": 44.72,
+   "y": 30.21,
+   "connections": [
+    "W-spot-9-a",
+    "W-spot-9-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-10",
+   "x": 32.22,
+   "y": 47.5,
+   "connections": [
+    "W-spot-10-a",
+    "W-spot-10-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-11",
+   "x": 25.78,
+   "y": 52.33,
+   "connections": [
+    "W-spot-11-a",
+    "W-spot-11-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-12",
+   "x": 24.53,
+   "y": 41.74,
+   "connections": [
+    "W-spot-12-a",
+    "W-spot-12-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-13",
+   "x": 18.1,
+   "y": 46.57,
+   "connections": [
+    "W-spot-13-a",
+    "W-spot-13-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-14",
+   "x": 19.34,
+   "y": 57.16,
+   "connections": [
+    "W-spot-14-a",
+    "W-spot-14-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-15",
+   "x": 11.66,
+   "y": 51.4,
+   "connections": [
+    "W-spot-15-a",
+    "W-spot-15-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-16",
+   "x": 32.26,
+   "y": 64.48,
+   "connections": [
+    "W-spot-16-a",
+    "W-spot-16-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-17",
+   "x": 39.12,
+   "y": 69.62,
+   "connections": [
+    "W-spot-17-a",
+    "W-spot-17-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-1",
+   "x": 40.45,
+   "y": 57.98,
+   "connections": [
+    "W-13",
+    "W-26",
+    "W-27",
+    "W-48"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-2",
+   "x": 40.24,
+   "y": 66.24,
+   "connections": [
+    "W-28",
+    "W-35",
+    "W-36",
+    "W-spot-16-b",
+    "W-spot-17-a",
+    "W-spot-17-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-3",
+   "x": 51.25,
+   "y": 66.08,
+   "connections": [
+    "W-9",
+    "W-11",
+    "W-36",
+    "W-47",
+    "W-spot-1-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-4",
+   "x": 46.26,
+   "y": 56.11,
+   "connections": [
+    "W-12",
+    "W-13",
+    "W-spot-2-a",
+    "W-spot-3-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-5",
+   "x": 37.54,
+   "y": 61.72,
+   "connections": [
+    "W-26",
+    "W-27",
+    "W-28",
+    "W-35",
+    "W-48",
+    "W-spot-16-a",
+    "W-spot-16-b",
+    "W-spot-17-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-6",
+   "x": 54.15,
+   "y": 60.79,
+   "connections": [
+    "W-9",
+    "W-11",
+    "W-12",
+    "W-24",
+    "W-47",
+    "W-spot-2-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-7",
+   "x": 85.1,
+   "y": 58.35,
+   "connections": [
+    "W-deck-7-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-8",
+   "x": 87.39,
+   "y": 60.07,
+   "connections": [
+    "W-deck-8-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-9",
+   "x": 89.67,
+   "y": 61.78,
+   "connections": [
+    "W-deck-9-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-10",
+   "x": 72.12,
+   "y": 66.98,
+   "connections": [
+    "W-deck-10-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-11",
+   "x": 74.61,
+   "y": 68.85,
+   "connections": [
+    "W-deck-11-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-12",
+   "x": 77.11,
+   "y": 70.72,
+   "connections": [
+    "W-deck-12-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-13",
+   "x": 74.09,
+   "y": 51.13,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-3",
+    "W-4",
+    "W-8",
+    "W-25",
+    "W-55",
+    "W-spot-6-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-14",
+   "x": 76.38,
+   "y": 52.84,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-3",
+    "W-4",
+    "W-8",
+    "W-25",
+    "W-55",
+    "W-spot-6-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-15",
+   "x": 24.35,
+   "y": 39.99,
+   "connections": [
+    "W-15",
+    "W-16",
+    "W-29",
+    "W-33",
+    "W-spot-5-a",
+    "W-spot-12-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-deck-16",
+   "x": 47.09,
+   "y": 77.92,
+   "connections": [
+    "W-37",
+    "W-42",
+    "W-44",
+    "W-45",
+    "W-49",
+    "W-spot-17-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-coffee-1",
+   "x": 85.31,
+   "y": 59.54,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-5"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-coffee-2",
+   "x": 81.78,
+   "y": 61.56,
+   "connections": [
+    "W-door",
+    "W-1",
+    "W-2",
+    "W-5",
+    "W-6",
+    "W-7",
+    "W-46",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-spot-water-1-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-water-1",
+   "x": 92.79,
+   "y": 64.84,
+   "connections": [
+    "W-spot-water-1-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-water-2",
+   "x": 86.56,
+   "y": 66.39,
+   "connections": [
+    "W-5",
+    "W-6",
+    "W-46",
+    "W-deck-7-a",
+    "W-deck-8-a",
+    "W-deck-9-a",
+    "W-spot-water-1-a"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-filing",
+   "x": 71.6,
+   "y": 48.95,
+   "connections": [
+    "W-3",
+    "W-4",
+    "W-8",
+    "W-23",
+    "W-25",
+    "W-54",
+    "W-55",
+    "W-spot-6-b"
+   ],
+   "seat": true
+  },
+  {
+   "id": "W-spot-printer",
+   "x": 47.3,
+   "y": 84,
+   "connections": [
+    "W-37",
+    "W-43",
+    "W-45"
+   ],
+   "seat": true
+  }
+ ],
+ "wall": {
+  "board": [
+   [565.34, 125.37],
+   [631.15, 158.27],
+   [565.34, 172.99]
+  ],
+  "tv": [
+   [639.72, 169.06],
+   [683.59, 190.99],
+   [639.72, 205.69]
+  ],
+  "windows": [
+   [
+    [105.12, 194.49],
+    [384.29, 54.9],
+    [105.12, 275.08]
+   ],
+   [
+    [456.07, 54.9],
+    [557.77, 105.75],
+    [456.07, 135.5]
+   ]
+  ],
+  "panes": [6, 3],
+  "sign": [66.24, 246.67],
+  "bell": [
+   [835.94, 278.86],
+   [835.94, 298.89]
+  ],
+  "beacon": [807.02, 228.26],
+  "extinguisher": [
+   [48.89, 292.9],
+   [48.89, 319.28]
+  ],
+  "water": [
+   [916.7, 340.81],
+   [916.7, 354]
+  ],
+  "counter": [867.84, 346.22]
+ }
+}

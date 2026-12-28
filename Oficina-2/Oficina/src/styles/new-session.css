@@ -1,0 +1,62 @@
+/* ===== NEW SESSION — src/components/NewSessionDialog.tsx ===== */
+
+.ns-dialog {
+  margin: auto;
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(620px, calc(100vh - 32px));
+  padding: 0;
+  overflow: hidden auto;
+  background: #1a1d21;
+  color: #d1d2d3;
+  border: 1px solid #44474d;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  -webkit-app-region: no-drag;
+}
+.ns-dialog::backdrop { background: rgba(5, 6, 10, 0.65); }
+.ns-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.ns-body header { display: flex; justify-content: space-between; align-items: center; }
+.ns-dialog :is(button, select, input, textarea) { font: inherit; color: inherit; }
+.ns-dialog button, .ac-bring button { background: #2a2d32; border: 1px solid #44474d; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+.ns-dialog button:hover:not(:disabled) { background: #353940; }
+.ns-dialog button:disabled { opacity: 0.5; cursor: default; }
+.ns-dialog :is(button, select, input, textarea):focus-visible { outline: 2px solid #4fa3ff; outline-offset: 1px; }
+.ns-dialog [role='tab'] { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 4px 2px; margin-right: 18px; font-weight: 600; color: #9a9ca0; }
+.ns-dialog [role='tab'][aria-selected='true'] { color: #fff; border-color: #ffd23f; }
+.ns-dialog .ns-close { border-color: transparent; background: none; }
+
+.ns-form { display: flex; flex-direction: column; gap: 12px; }
+.ns-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #a9abaf; }
+.ns-form :is(input, select, textarea) { background: #222529; border: 1px solid #44474d; border-radius: 6px; padding: 7px 9px; font-size: 13px; color: #eceded; }
+.ns-form textarea { resize: vertical; min-height: 70px; }
+.ns-folders { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -5px; }
+.ns-folders button { padding: 2px 10px; border-radius: 12px; font-size: 12px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-folders button[aria-pressed='true'] { border-color: #ffd23f; color: #fff; }
+.ns-row { display: flex; align-items: flex-end; gap: 10px; }
+.ns-row label { flex: 1; min-width: 0; }
+.ns-dialog .ns-go { background: #1f7a55; border-color: #2bac76; color: #fff; font-weight: 600; padding: 7px 18px; }
+.ns-dialog .ns-go:hover:not(:disabled) { background: #26936a; }
+
+.ns-recent { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 380px; overflow-y: auto; }
+.ns-recent button { width: 100%; text-align: left; display: flex; flex-wrap: wrap; gap: 0 8px; padding: 7px 11px; }
+.ns-recent strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #fff; }
+.ns-recent em { font-style: normal; font-size: 11px; color: #ffd23f; }
+.ns-recent small { width: 100%; color: #9a9ca0; }
+.ns-recent .ns-gone, .ns-error { color: #ff9b95; }
+.ns-empty { color: #9a9ca0; padding: 18px 0; text-align: center; }
+
+.ns-trust { background: #2a2413; border: 1px solid #ffd23f; border-radius: 8px; padding: 11px 13px; color: #eceded; font-size: 12px; }
+.ns-trust code { display: block; margin: 5px 0; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: text; }
+.ns-trust div { display: flex; justify-content: flex-end; gap: 7px; margin-top: 9px; }
+
+/* The way in: the title bar's button, and a bigger one while the office is empty */
+.title-bar-new, .office-start { -webkit-app-region: no-drag; cursor: pointer; font-family: inherit; font-weight: 700; color: #1b1400; background: #ffd23f; border: 0; }
+.title-bar-new { font-size: 9px; border-radius: 9px; padding: 3px 9px; white-space: nowrap; }
+.office-start { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 1050; font-size: 13px; padding: 10px 20px; border-radius: 9px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); }
+.title-bar-new:hover, .office-start:hover { background: #ffe07a; }
+
+/* An external session's card: bring it into the office */
+.ac-bring { display: flex; flex-direction: column; gap: 6px; }
+.ac-bring button { font: inherit; color: #fff; align-self: flex-start; }
+.ac-bring .ns-go { background: #1f7a55; border-color: #2bac76; }

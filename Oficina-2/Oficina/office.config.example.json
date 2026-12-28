@@ -1,0 +1,8 @@
+{
+  "boss": {
+    "name": "YourName",
+    "sprite": "captain",
+    "color": "#ff4444",
+    "emoji": "crown"
+  }
+}

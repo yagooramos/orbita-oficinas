@@ -1,0 +1,243 @@
+/* ===== PERMISSION CARDS — answer a Claude Code dialog from the office =====
+   A fixed stack beside the chat column (src/components/PermissionCard.tsx),
+   independent of the room and of where any character stands. Hidden while
+   nothing is pending. Colours follow the meters' variables where they exist
+   (--meter-*) so a theme can restyle both at once. */
+
+:root {
+  --perm-accent: #f0b429;
+  --perm-allow: #2bac76;
+  --perm-deny: #ff5f57;
+  --perm-remember: #4fa3ff;
+}
+
+.perm-stack {
+  position: fixed;
+  right: 316px;            /* the 300px chat column plus a gutter */
+  bottom: 16px;
+  width: 340px;
+  max-width: calc(100vw - 332px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 2000;
+  pointer-events: none;    /* the gaps let clicks through to the office */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
+.perm-card {
+  pointer-events: auto;
+  background: var(--meter-bg, #15171a);
+  border: 1px solid var(--perm-accent);
+  border-left-width: 4px;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  padding: 10px 12px 9px;
+  color: var(--meter-fg, #e6e6e6);
+  animation: perm-in 0.18s ease-out;
+  -webkit-app-region: no-drag;
+}
+.perm-card.resolved {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 1.2s ease 0.3s, transform 1.2s ease 0.3s;
+}
+
+/* Folded: one line each, so the room stays in view */
+.perm-pill {
+  pointer-events: auto;
+  position: relative;
+  align-self: flex-end;
+  max-width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  background: var(--meter-bg, #15171a);
+  border: 1px solid var(--perm-accent);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  padding: 6px 10px 6px 6px;
+  color: var(--meter-fg, #e6e6e6);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: perm-in 0.18s ease-out;
+}
+.perm-pill:hover { background: #23262b; }
+.perm-pill:focus-visible { outline: 2px solid #4fa3ff; outline-offset: 1px; }
+.perm-pill .perm-title { min-width: 0; }
+.perm-pill .perm-timebar { position: absolute; inset: auto 0 0; margin: 0; }
+.perm-pill.late { border-color: #6b6f76; }
+.perm-pill.resolved { opacity: 0; cursor: default; transition: opacity 1.2s ease 0.3s; }
+.perm-sign {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--perm-accent);
+  color: #1a1408;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+.perm-pill.late .perm-sign { background: #6b6f76; }
+.perm-fold {
+  flex-shrink: 0;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px -4px -4px 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--meter-sub, #9a9ca0);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.perm-fold:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+/* Picked from its Claude's bubble */
+.perm-card:focus { outline: 2px solid #fff; outline-offset: 1px; }
+.perm-card.late { border-color: #6b6f76; }
+.perm-card :is(button, input, textarea):focus-visible { outline: 2px solid #4fa3ff; outline-offset: 1px; }
+
+/* A plan, or up to four questions: they scroll inside the card */
+.perm-plan, .perm-questions { max-height: min(340px, 45vh); overflow-y: auto; margin-bottom: 8px; font-size: 12px; line-height: 1.45; user-select: text; }
+.perm-question { border: 0; padding: 0; margin: 0 0 10px; min-width: 0; }
+.perm-question legend { font-weight: 600; color: #fff; margin-bottom: 4px; padding: 0; }
+.perm-question label { display: flex; align-items: baseline; gap: 7px; padding: 3px 5px; border-radius: 4px; cursor: pointer; }
+.perm-question label:hover { background: rgba(255, 255, 255, 0.06); }
+.perm-question small { display: block; color: var(--meter-sub, #9a9ca0); font-size: 11px; }
+.perm-question input[type='text'], .perm-message {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  color: inherit;
+  background: #0f1113;
+  border: 1px solid var(--meter-border, #3a3d43);
+  border-radius: 4px;
+  padding: 4px 7px;
+}
+.perm-question input[type='text'] { margin-top: 3px; }
+.perm-message { resize: vertical; margin-bottom: 7px; min-height: 26px; }
+.perm-cut, .perm-unsent { font-size: 11px; margin-bottom: 7px; color: var(--perm-accent); }
+.perm-unsent { color: #ff9b95; margin: 7px 0 0; }
+
+@keyframes perm-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.perm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.perm-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.perm-where {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--meter-sub, #8b8d91);
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The command / path: monospace, wraps, scrolls past ~6 lines */
+.perm-detail {
+  margin: 0 0 7px;
+  padding: 6px 8px;
+  background: #0f1113;
+  border: 1px solid var(--meter-border, #2b2e33);
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #d7dde3;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: calc(12 * 1.4 * 11px + 12px);
+  overflow: auto;
+}
+
+/* Time left before the server hands the dialog back to the terminal */
+.perm-timebar {
+  height: 3px;
+  background: var(--meter-track, #2c2f35);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.perm-timebar-fill {
+  height: 100%;
+  background: var(--perm-accent);
+  transition: width 0.25s linear;
+}
+.perm-timebar-fill.low {
+  background: var(--perm-deny);
+}
+
+.perm-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.perm-btn {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  color: #0f1113;
+  background: #c9ccd1;
+}
+.perm-btn.allow    { background: var(--perm-allow); }
+.perm-btn.remember { background: transparent; color: var(--perm-remember); border-color: var(--perm-remember); }
+.perm-btn.deny     { background: transparent; color: var(--perm-deny); border-color: var(--perm-deny); margin-left: auto; }
+.perm-btn:hover:not(:disabled) { filter: brightness(1.15); }
+.perm-btn:disabled { opacity: 0.45; cursor: default; }
+.perm-sending, .perm-outcome {
+  font-size: 10px;
+  color: var(--meter-sub, #8b8d91);
+}
+.perm-outcome {
+  font-style: italic;
+}
+
+/* The chat-header toggles: may the office answer at all (settings.answerPermissions),
+   and does a wait raise a desktop notification (settings.notifyPermissions, .slack-notify-toggle) */
+.slack-answer-toggle {
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  padding: 0 5px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  white-space: nowrap;
+  color: #8b8d91;
+  -webkit-app-region: no-drag;
+  user-select: none;
+}
+.slack-answer-toggle.on  { color: var(--perm-accent); border-color: rgba(240, 180, 41, 0.45); }
+.slack-answer-toggle.off { color: #6a6c70; }
