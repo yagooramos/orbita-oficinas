@@ -26,6 +26,11 @@ import {
   addAgent,
   changeBase,
   isOriginalLayout,
+  natives,
+  nativeLook,
+  changeSky,
+  dressForWorld,
+  welcomeNatives,
   footing,
   rotate,
   states,
@@ -158,7 +163,7 @@ test('Solo se aceptan recursos locales del catálogo, valores válidos e identif
     { provider: 'ajeno' },
     { face: 'rear-left' },
     { tone: 361 },
-    { accessory: 8 },
+    { accessory: accessories.length },
     { x: Infinity },
     { y: -1 },
     { z: NaN },
@@ -210,15 +215,76 @@ test('Al cambiar de mundo se conserva el equipo y las preferencias de movimiento
   Object.assign(d, { animate: false, effects: false, climate: 6, rest: 1 })
   Object.assign(d.agents[2], { name: 'Álex', accessory: 6 })
   d.agents.push({ ...d.agents[0], id: 'personal', name: 'Rojo', desk: undefined })
-  const profile = ({ id, name, role, avatar, accessory, tone, provider }: Agent) => ({
-    id, name, role, avatar, accessory, tone, provider,
-  })
+  const profile = ({ id, name, role, tone, provider }: Agent) => ({ id, name, role, tone, provider })
   for (const t of templates) {
     const next = withTeam(t, d)
+    // El séptimo perfil no es un habitante de la jungla en ese puesto, así que se conserva entero.
+    assert.equal(next.agents[6].avatar, d.agents[6].avatar)
     assert.deepEqual(next.agents.map(profile), d.agents.map(profile))
     assert.equal(next.base, t.base)
     assert.deepEqual([next.animate, next.effects, next.climate, next.rest], [false, false, 6, 1])
     assert.ok(next.agents[6].desk)
+  }
+})
+
+test('Cada mundo tiene diez habitantes distintos y sus plantillas los usan', () => {
+  assert.equal(natives.length, 20)
+  for (const [i, list] of natives.entries()) {
+    assert.equal(new Set(list.map(([sprite]) => sprite)).size, 10, labels[i])
+    for (const [sprite, accessory] of list) {
+      assert.ok(avatars['animal/' + sprite])
+      assert.ok(accessories[accessory])
+    }
+    assert.deepEqual(
+      templates[i].agents.map((a) => [a.avatar, a.accessory]),
+      list.slice(0, 6).map(([sprite, accessory]) => ['animal/' + sprite, accessory]),
+    )
+  }
+  assert.equal(new Set(natives.map((list) => JSON.stringify(list.slice(0, 6)))).size, 20)
+})
+
+test('Al viajar cambian los habitantes y se conservan los personajes elegidos a mano', () => {
+  const d = structuredClone(templates[0])
+  Object.assign(d.agents[1], { avatar: 'claude/builder', accessory: 0, name: 'Mía' })
+  Object.assign(d.agents[2], { accessory: 1 })
+  for (const t of templates.slice(1)) {
+    for (const next of [withTeam(t, d), changeSky(d, t.sky)]) {
+      assert.deepEqual(next.agents.map((a) => a.name), d.agents.map((a) => a.name))
+      assert.deepEqual([next.agents[1].avatar, next.agents[1].accessory], ['claude/builder', 0])
+      assert.deepEqual([next.agents[2].avatar, next.agents[2].accessory], [d.agents[2].avatar, 1])
+      for (const i of [0, 3, 4, 5])
+        assert.deepEqual(nativeLook(t.sky, i), { avatar: next.agents[i].avatar, accessory: next.agents[i].accessory })
+    }
+    // Cambiar solo la base no cambia al equipo: sigue en el mismo paisaje.
+    assert.deepEqual(changeBase(d, t.base).agents.map((a) => a.avatar), d.agents.map((a) => a.avatar))
+    assert.deepEqual(wire(roundTrip(changeSky(d, t.sky))), wire(changeSky(d, t.sky)))
+  }
+  const back = changeSky(changeSky(d, 9), 0)
+  assert.deepEqual(back.agents, d.agents)
+})
+
+test('Adaptar el equipo viste a todos sin tocar nombres, tareas ni puestos', () => {
+  const d = structuredClone(templates[19])
+  d.agents.forEach((a) => Object.assign(a, { avatar: 'extra/cat', accessory: 6, tone: 40 }))
+  const next = dressForWorld(d)
+  for (const [i, a] of next.agents.entries()) {
+    assert.deepEqual({ ...a, avatar: '', accessory: 0, tone: 0 }, { ...d.agents[i], avatar: '', accessory: 0, tone: 0 })
+    assert.equal(a.avatar, 'animal/' + natives[19][i][0])
+  }
+  // Las salas guardadas con el equipo antiguo reciben a los habitantes de su paisaje.
+  const old = structuredClone(templates[5])
+  ;[[6, 3], [3, 0], [20, 0], [30, 0], [16, 0], [0, 0]].forEach(([sprite, accessory], i) =>
+    Object.assign(old.agents[i], { avatar: 'animal/' + sprite, accessory }),
+  )
+  assert.deepEqual(welcomeNatives(old), templates[5])
+})
+
+test('Cada paisaje tiene terreno y su orilla queda dentro del lienzo', () => {
+  const lands = JSON.parse(readFileSync('src/parajes.json', 'utf8'))
+  assert.equal(Object.keys(lands).length, 20)
+  for (const { src, orilla, caja } of Object.values(lands) as any[]) {
+    for (const file of [src, orilla]) if (file) assert.ok(existsSync('public/' + file.slice(2)), file)
+    if (orilla) assert.ok(caja[0] >= -330 && caja[1] >= -120 && caja[0] + caja[2] <= 1290 && caja[1] + caja[3] <= 880)
   }
 })
 

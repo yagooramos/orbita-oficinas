@@ -1,6 +1,6 @@
 {
   "name": "orbita-isometrica",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,9 @@
     "preview:images": "node tests/preview.mjs",
     "arte": "node arte/dibujar.mjs",
     "arte:animales": "node arte/animales.mjs",
-    "test:movil": "node tests/movil.mjs"
+    "test:movil": "node --experimental-strip-types tests/movil.mjs",
+    "arte:parajes": "node arte/parajes.mjs",
+    "arte:fondos": "node arte/fondos.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.0",

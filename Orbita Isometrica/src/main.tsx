@@ -13,11 +13,12 @@ import {
   FlaskConical,
   Pause,
 } from 'lucide-react'
-import { designFrom, defaults, templates, move, type Preferences, type Design } from './model.ts'
+import { designFrom, welcomeNatives, defaults, templates, move, type Preferences, type Design } from './model.ts'
 import { Logo, IconButton, Modal } from './ui'
 import { Team, ActivityLog, PreferencesPanel, Demo, Details } from './Panels'
 import Gallery from './Gallery'
 import Stage from './Stage'
+import { Lights } from './WorldArt'
 import Editor from './Editor'
 import './styles.css'
 import './responsive.css'
@@ -27,11 +28,15 @@ import './collection.css'
 type Tab = 'space' | 'pieces' | 'agents' | 'motion'
 type EditSnapshot = { design: Design; tab: Tab; selected: string }
 type Page = 'team' | 'activity' | 'settings' | 'demo' | 'profile' | 'gallery' | 'discard'
-const key = 'orbita.iso.v3.'
-function read<T>(id: string, fallback: T, parse: (r: any) => T): T {
+const key = 'orbita.iso.v4.',
+  before = 'orbita.iso.v3.'
+function read<T>(id: string, fallback: T, parse: (r: any) => T, adapt = (v: T) => v): T {
   try {
     const item = localStorage.getItem(key + id)
     if (item) return parse(JSON.parse(item))
+    // La primera vez se recupera lo guardado con la versión anterior.
+    const old = localStorage.getItem(before + id)
+    if (old) return adapt(parse(JSON.parse(old)))
   } catch {}
   return fallback
 }
@@ -44,7 +49,7 @@ function write(id: string, value: unknown) {
   }
 }
 function App() {
-  const [design, setDesign] = useState<Design>(() => read('office', templates[0], designFrom))
+  const [design, setDesign] = useState<Design>(() => read('office', templates[0], designFrom, welcomeNatives))
   const [saved, setSaved] = useState<Design[]>(() => read('library', [], (s) => s.map(designFrom)))
   const [prefs, setPrefs] = useState<Preferences>(() =>
     read(
@@ -221,6 +226,7 @@ function App() {
       data-large={prefs.large}
       data-still={prefs.still || paused || page !== 'team'}
     >
+      <Lights />
       {!focused && (
         <header className="top">
           <div className="brand">

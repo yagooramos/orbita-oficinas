@@ -13,7 +13,7 @@ import {
   Hourglass,
 } from 'lucide-react'
 import { activity, states, move, clamp, type Design, type Preferences } from './model.ts'
-import { Atmosphere, Room, Scenery, artSize, place, stroll } from './WorldArt'
+import { Atmosphere, Place, Room, Scenery, artSize, place, stroll, tallHats } from './WorldArt'
 import { IconButton } from './ui'
 
 type StageProps = {
@@ -109,9 +109,14 @@ export default function Stage({
     if (preview && e.type === 'pointerup') save(preview)
     setPreview(null)
   }
+  // El paisaje acompaña al zoom y al arrastre, pero menos que la sala, como algo que está lejos.
+  const depth = Math.max(0, zoom / 100 - 1) * 0.35
+  const far = depth
+    ? { transform: `translate(${pan.x * depth * 1.1}px,${pan.y * depth * 1.1}px) scale(${1 + depth})` }
+    : undefined
   return (
     <section className="scene" aria-label="Vista de la oficina">
-      <Scenery sky={d.sky} photo={d.photo} night={d.night} />
+      <Scenery sky={d.sky} photo={d.photo} night={d.night} style={far} />
       <div
         className={'viewport' + (zoom > 100 ? ' pannable' : '')}
         role="group"
@@ -128,21 +133,23 @@ export default function Stage({
           ref={stage}
           style={{ transform: 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + zoom / 100 + ')' }}
         >
-          <Room
-            d={d}
-            step={step}
-            editing={editing}
-            selected={selected}
-            lit={lit}
-            animate={d.animate}
-          />
+          <Place d={d}>
+            <Room
+              d={d}
+              step={step}
+              editing={editing}
+              selected={selected}
+              lit={lit}
+              animate={d.animate}
+            />
+          </Place>
           {d.agents.map((a, i) => {
             const { state, task } = statesNow[i]
             const walk = stroll(d, i, d.animate, editing)
             return (
               <button
                 key={a.id}
-                className={'hit ' + state + walk.className + (a.id === (editing ? selected : lit) ? ' lit' : '') + ([1, 3, 5, 6].includes(a.accessory) ? ' hatted' : '')}
+                className={'hit ' + state + walk.className + (a.id === (editing ? selected : lit) ? ' lit' : '') + (tallHats.includes(a.accessory) ? ' hatted' : '')}
                 data-move={editing ? a.id : undefined}
                 style={{ ...place(a, artSize(62)), ...walk.style, zIndex: 1100 }}
                 aria-label={a.name + ' · ' + states[state] + ' · ' + task}

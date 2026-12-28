@@ -1,6 +1,7 @@
-import { memo, type CSSProperties } from 'react'
+import { memo, type CSSProperties, type ReactNode } from 'react'
 import { avatars, items, worldInfo, activity, type Agent, type Design, type Piece, type Point } from './model.ts'
 import { scene, rooms, friend } from './pixel-assets'
+import parajes from './parajes.json' with { type: 'json' }
 import heads from './cabezas.json' with { type: 'json' }
 
 // Each symbol is drawn on the same small pixel grid as the character.
@@ -22,6 +23,30 @@ const badges = [
     'vvvvvvvvvv',
   ],
   ['...ppp...', '.ppppppp.', 'pppHHHppp', '.ppHHHpp.', '..ppppp..', '..pp.pp..'],
+  // Escafandra: una burbuja de cristal con su anilla.
+  Array.from({ length: 27 }, (_, y) =>
+    Array.from({ length: 28 }, (_, x) => {
+      const r = Math.hypot((x - 13.5) / 14, (y - 13) / 13.4)
+      if (y > 23) return Math.abs(x - 13.5) < 10 - (y - 24) ? (y === 24 ? 't' : 'n') : '.'
+      if (r > 1) return '.'
+      if (r > 0.925) return 'w'
+      return r > 0.68 && r < 0.8 && x < 11 && y < 13 && y > 4 ? 'W' : 'G'
+    }).join(''),
+  ),
+  ['.....www.....', '.....www.....', '...qqqqqqq...', '..qqqqqqqqq..', '.wwwwwwwwwww.', '.qqqqqqqqqqq.', 'wwwwwwwwwwwww', '.wwwwwwwwwww.'],
+  [
+    '..........s..........',
+    '........sssss........',
+    '......ssSsssSss......',
+    '....ssssSsssSssss....',
+    '..ssssSssssssssSsss..',
+    'sssssSsssssssssSsssss',
+    '..SSSSSSSSSSSSSSSSS..',
+  ],
+  ['.....e.....', '....eee....', '.....m.....', '.....m.....', '.....m.....', 'c.mmmmmmm.c', 'cmmmmmmmmmc', 'c.........c'],
+  ['.........LL....', '....llllll.....', '..lllLllllll...', '.llllLlllllll..', 'llLLLLLLLLllll.', '.lllllLllllllll', '...lll.lll.ll..'],
+  ['....nnnnnn....', '..nnyyWWynnn..', '.nnyyeWWeynnn.', '.nnnnyeeynnnn.', 'nnnnnnnnnnnnnn', '.oooooooooooo.'],
+  ['.......d.......', '....ddddddd....', '.ddddddddddddd.', 'dddddddtddddddd', '..ddddddddddt..', '...iiiiiiiiit..', '...iiiiiiiiit..', '............t..'],
 ]
 const ink: Record<string, string> = {
   y: '#ffe47a',
@@ -33,6 +58,19 @@ const ink: Record<string, string> = {
   c: '#8bdcff',
   v: '#9062ed',
   i: '#4e396f',
+  w: '#e8f1ff',
+  W: '#ffffffd9',
+  G: '#a9dcff30',
+  t: '#ffcf5a',
+  n: '#f0a52c',
+  q: '#e2544f',
+  s: '#e6bd6c',
+  S: '#b98a3f',
+  e: '#7ff8ff',
+  m: '#98a3c6',
+  l: '#5cb84d',
+  L: '#3a8a3c',
+  d: '#353862',
 }
 // Cada accesorio indica su ancho, cuánto baja sobre la cabeza y su desplazamiento lateral.
 const fit: [number, number, number][] = [
@@ -44,7 +82,15 @@ const fit: [number, number, number][] = [
   [44, -7, 0],
   [44, 7, 0],
   [25, 8, 15],
+  [104, 74, 0],
+  [58, 13, 0],
+  [92, 9, 0],
+  [44, 5, 0],
+  [80, 5, 0],
+  [62, 12, 0],
+  [66, 9, 0],
 ]
+export const tallHats = [1, 3, 5, 6, 8, 9, 10, 11, 12, 13, 14]
 export const Sprite = memo(function Sprite({ agent }: { agent: Pick<Agent, 'avatar' | 'face' | 'tone' | 'accessory'> }) {
   const meta = avatars[agent.avatar],
     right = agent.face === 'front-right'
@@ -85,9 +131,93 @@ export const Sprite = memo(function Sprite({ agent }: { agent: Pick<Agent, 'avat
     </span>
   )
 })
-export function Scenery({ sky, photo, night = false }: { sky: number; photo?: string; night?: boolean }) {
+type Land = { src: string; orilla?: string; caja?: number[] }
+const land = parajes as unknown as Record<string, Land>
+/** Terreno del paisaje bajo la sala. Ocupa 1620 × 1000 píxeles alrededor de la escena de 960 × 640. */
+export const Ground = memo(function Ground({ sky, front = false }: { sky: number; front?: boolean }) {
+  const { src, orilla, caja } = land[sky]
+  if (front && !orilla) return null
+  const [x, y, w, h] = front ? caja! : [-330, -120, 1620, 1000]
   return (
-    <span className={'scenery' + (night ? ' moonlight' : '')} aria-hidden="true">
+    <img
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+      className={'ground' + (front ? ' front' : '')}
+      src={front ? orilla : src}
+      style={{ left: x / 9.6 + '%', top: y / 6.4 + '%', width: w / 9.6 + '%', height: h / 6.4 + '%' }}
+    />
+  )
+})
+// Luz de cada paisaje sobre la sala y sus personajes: ganancia por canal y color que se suma.
+const light: [number, number, number, number, number, number][] = [
+  [0.98, 1, 0.88, 0, 0.01, 0],
+  [0.92, 0.98, 1.02, 0, 0.01, 0.03],
+  [0.74, 0.88, 1.08, 0, 0.02, 0.06],
+  [0.8, 0.8, 0.98, 0.03, 0.01, 0.06],
+  [1.02, 0.92, 0.98, 0.03, 0, 0.03],
+  [1.03, 0.92, 0.82, 0.02, 0, 0],
+  [1.03, 0.97, 0.9, 0.01, 0, 0.01],
+  [1.01, 1.01, 1, 0, 0, 0.01],
+  [1.04, 0.86, 0.87, 0.04, 0, 0.01],
+  [0.88, 0.97, 1.06, 0, 0.01, 0.03],
+  [0.94, 0.88, 1.05, 0.02, 0, 0.04],
+  [0.68, 0.84, 0.92, 0, 0.02, 0.05],
+  [1.02, 0.97, 0.94, 0.01, 0, 0.01],
+  [1.04, 0.9, 0.76, 0.03, 0, 0],
+  [0.93, 0.9, 1.06, 0.02, 0, 0.04],
+  [0.88, 0.8, 0.98, 0.03, 0, 0.04],
+  [1.02, 0.97, 1.01, 0.01, 0, 0.02],
+  [0.94, 0.92, 1.08, 0, 0, 0.02],
+  [0.84, 1.03, 0.86, 0, 0.02, 0],
+  [0.94, 0.96, 1.05, 0, 0, 0.01],
+]
+/** Se dibuja una sola vez en la página. La sala usa url(#luz-N) y el paisaje nocturno url(#noche). */
+export const Lights = memo(function Lights() {
+  const matrix = ([r, g, b, x, y, z]: number[]) =>
+    `${r} 0 0 0 ${x} 0 ${g} 0 0 ${y} 0 0 ${b} 0 ${z} 0 0 0 1 0`
+  return (
+    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+      {light.map((l, i) => (
+        <filter key={i} id={'luz-' + i} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+          <feColorMatrix values={matrix(l)} />
+        </filter>
+      ))}
+      <filter id="noche" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+        <feColorMatrix values=".31 .12 .03 0 0  .07 .36 .05 0 .01  .1 .22 .48 0 .05  0 0 0 1 0" />
+      </filter>
+    </svg>
+  )
+})
+/** Paisaje, terreno, sala y orilla: las capas que comparten la oficina y las vistas previas. */
+export function Place({ d, children }: { d: Design; children: ReactNode }) {
+  // En el agua se flota y en la Luna se salta más alto.
+  const habitat = d.photo ? '' : d.sky === 1 || d.sky === 2 ? ' sea' : d.sky === 19 ? ' moon' : ''
+  // En los paisajes oscuros el equipo recibe algo más de luz para que se distinga.
+  const dim = !d.photo && [2, 8, 10, 11, 14, 15].includes(d.sky) ? ' dim' : ''
+  return (
+    <>
+      {!d.photo && <Ground sky={d.sky} />}
+      <div className={'hall' + habitat + dim} style={d.photo ? undefined : { filter: 'url(#luz-' + d.sky + ')' }}>
+        {children}
+      </div>
+      {!d.photo && <Ground sky={d.sky} front />}
+    </>
+  )
+}
+export function Scenery({
+  sky,
+  photo,
+  night = false,
+  style,
+}: {
+  sky: number
+  photo?: string
+  night?: boolean
+  style?: CSSProperties
+}) {
+  return (
+    <span className={'scenery' + (night ? ' moonlight' : '')} style={style} aria-hidden="true">
       {photo ? (
         <img alt="" src={photo} />
       ) : (
@@ -300,7 +430,9 @@ export function View({ d, crew = false }: { d: Design; crew?: boolean }) {
     <span className="world-view" aria-hidden="true">
       <Scenery sky={d.sky} photo={d.photo} night={d.night} />
       <span className={'stage mini-stage' + (d.night ? ' night' : '')}>
-        <Room d={d} crew={crew} />
+        <Place d={d}>
+          <Room d={d} crew={crew} />
+        </Place>
       </span>
     </span>
   )

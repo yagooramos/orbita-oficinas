@@ -42,23 +42,49 @@
 .sprite img {
   image-rendering: pixelated;
 }
-.scenery.moonlight {
-  filter: brightness(0.46) saturate(0.78);
+.scenery {
+  transition: transform 0.18s ease-out;
 }
-.scenery.moonlight:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #22368c69;
-  mix-blend-mode: color;
+.scenery.moonlight,
+.night .ground {
+  filter: url(#noche);
 }
 .scene > .scenery:after {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, #0712289e 0%, #0415290c 27%, transparent 42%, #04152928 72%, #02081795 100%),
-    radial-gradient(ellipse at 60% 41%, transparent 44%, #08153063);
+  background: linear-gradient(180deg, #07122880 0%, #0415290a 25%, transparent 40%);
+}
+/* El terreno va detrás de la sala y la orilla por delante de su borde. */
+.ground {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.ground.front {
+  z-index: 2;
+}
+.hall {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.dim .actor .sprite,
+.night .hall:not(.dim) .actor .sprite {
+  filter: brightness(1.2) saturate(1.06);
+}
+/* Sombra de contacto: el personaje pisa el mismo suelo que los muebles. */
+.actor:before {
+  content: '';
+  position: absolute;
+  left: 15%;
+  bottom: -1%;
+  width: 70%;
+  height: 24%;
+  border-radius: 50%;
+  background: #0b0f2b52;
 }
 .station {
   top: clamp(16px, 3.8vh, 44px);
@@ -346,6 +372,36 @@
   46%,
   54% {
     translate: var(--side) var(--down);
+  }
+}
+/* Bajo el agua se flota también en el puesto. En la Luna cada paso es un salto lento. */
+.sea .actor.moving .sprite,
+.sea .actor.moving.idle:is(.roam, .tour) .sprite {
+  animation: float 3.8s ease-in-out var(--delay) infinite;
+}
+.moon .actor.moving.idle:is(.roam, .tour) .sprite {
+  animation: hop 1.7s cubic-bezier(0.3, 0, 0.7, 1) infinite;
+}
+.sea .actor:before {
+  opacity: 0.6;
+  scale: 0.85;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(1%) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-9%) rotate(2deg);
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-24%);
   }
 }
 [data-still='true'] .atmosphere {

@@ -63,6 +63,13 @@ export const accessories = [
   'Halo',
   'Sombrero',
   'Flor',
+  'Escafandra',
+  'Gorro de lana',
+  'Sombrero de paja',
+  'Antena',
+  'Hoja de lluvia',
+  'Casco con luz',
+  'Birrete',
 ]
 export type Avatar = { label: string; group: number; sprite?: number; left?: string; right?: string }
 export const avatars: Record<string, Avatar> = {}
@@ -155,6 +162,31 @@ export const worldInfo: [string, number, string, string][] = [
   ['Núcleo NVIDIA', 1, '#8eff99', 'Futuro'],
   ['Colonia lunar', 8, '#bae7ff', 'Futuro'],
 ]
+// Habitantes de cada paisaje, por orden de perfil: personaje y accesorio.
+export const natives: [number, number][][] = [
+  [[19, 0], [14, 3], [35, 0], [17, 0], [5, 7], [4, 3], [30, 0], [36, 0], [37, 0], [22, 7]],
+  [[25, 0], [21, 0], [20, 7], [26, 0], [22, 3], [27, 0], [28, 0], [23, 0], [24, 7], [29, 0]],
+  [[28, 0], [21, 5], [23, 0], [29, 0], [20, 0], [22, 0], [27, 0], [26, 0], [25, 0], [24, 0]],
+  [[39, 0], [2, 3], [16, 0], [9, 7], [8, 0], [37, 0], [35, 0], [31, 0], [33, 0], [1, 3]],
+  [[3, 10], [6, 0], [2, 0], [0, 2], [18, 10], [8, 7], [10, 0], [35, 0], [9, 0], [16, 0]],
+  [[11, 0], [13, 0], [12, 7], [14, 10], [37, 0], [16, 0], [5, 0], [17, 0], [1, 10], [36, 0]],
+  [[2, 0], [0, 1], [36, 0], [13, 7], [17, 0], [22, 10], [16, 0], [11, 0], [14, 0], [35, 0]],
+  [[26, 0], [17, 7], [22, 10], [24, 0], [19, 0], [14, 10], [18, 0], [27, 0], [25, 0], [0, 7]],
+  [[30, 0], [32, 0], [36, 0], [33, 0], [34, 0], [26, 0], [11, 0], [5, 0], [2, 0], [16, 13]],
+  [[15, 9], [24, 0], [38, 0], [29, 0], [8, 9], [16, 9], [2, 9], [31, 0], [7, 9], [3, 9]],
+  [[33, 0], [9, 13], [36, 0], [31, 0], [30, 0], [10, 13], [39, 0], [28, 0], [16, 13], [8, 13]],
+  [[35, 0], [36, 0], [10, 12], [22, 0], [33, 0], [37, 0], [18, 12], [39, 0], [4, 12], [21, 0]],
+  [[34, 0], [30, 0], [11, 1], [31, 0], [1, 6], [16, 0], [2, 0], [8, 1], [32, 0], [9, 0]],
+  [[16, 14], [0, 14], [9, 0], [33, 6], [7, 14], [39, 0], [2, 14], [3, 0], [8, 6], [6, 0]],
+  [[9, 11], [0, 0], [2, 11], [21, 0], [5, 0], [33, 11], [3, 0], [30, 11], [16, 0], [36, 11]],
+  [[10, 12], [6, 10], [9, 12], [35, 0], [16, 0], [3, 10], [0, 12], [2, 0], [1, 10], [18, 12]],
+  [[31, 0], [34, 0], [32, 0], [37, 5], [18, 5], [17, 0], [30, 0], [8, 5], [16, 0], [33, 5]],
+  [[14, 8], [1, 8], [3, 8], [0, 8], [6, 8], [21, 8], [8, 8], [9, 8], [28, 8], [7, 8]],
+  [[30, 11], [35, 0], [16, 11], [36, 11], [9, 0], [22, 11], [33, 11], [37, 11], [0, 0], [3, 0]],
+  [[8, 8], [14, 8], [15, 8], [1, 8], [38, 8], [9, 8], [2, 8], [3, 8], [24, 8], [0, 8]],
+]
+// Equipo de las primeras versiones, igual en todos los mundos.
+const formerCrew: [number, number][] = [[6, 3], [3, 0], [20, 0], [30, 0], [16, 0], [0, 0]]
 export type Design = {
   name: string
   sky: number
@@ -320,26 +352,50 @@ export function addAgent(d: Design, agent: Agent): Design {
     : { ...agent, desk: undefined, ...floor(54 + (n % 5) * 4, 62 + (n % 3) * 5), z: 56 }
   return { ...next, agents: [...next.agents, seated] }
 }
-const starter: [string, string, number, number][] = [
-  ['Nova', 'Desarrollo web', 6, 3],
-  ['Atlas', 'Análisis de datos', 3, 0],
-  ['Luna', 'Diseño de interfaces', 20, 0],
-  ['Pixel', 'Pruebas de software', 30, 0],
-  ['Milo', 'Documentación', 16, 0],
-  ['Echo', 'Investigación', 0, 0],
+const starter: [string, string][] = [
+  ['Nova', 'Desarrollo web'],
+  ['Atlas', 'Análisis de datos'],
+  ['Luna', 'Diseño de interfaces'],
+  ['Pixel', 'Pruebas de software'],
+  ['Milo', 'Documentación'],
+  ['Echo', 'Investigación'],
 ]
 type Profile = Omit<Agent, 'x' | 'y' | 'z' | 'desk' | 'face'>
-const crew = starter.map(
-  ([name, role, sprite, accessory], i): Profile => ({
-    id: 'a' + i,
-    name,
-    role,
-    provider: i % 2 ? 'nvidia' : 'claude',
-    avatar: 'animal/' + sprite,
-    accessory,
-    tone: 0,
-  }),
-)
+export const nativeLook = (sky: number, i: number) => {
+  const [sprite, accessory] = natives[sky][i % natives[sky].length]
+  return { avatar: 'animal/' + sprite, accessory }
+}
+const crew = (sky: number) =>
+  starter.map(
+    ([name, role], i): Profile => ({
+      id: 'a' + i,
+      name,
+      role,
+      provider: i % 2 ? 'nvidia' : 'claude',
+      ...nativeLook(sky, i),
+      tone: 0,
+    }),
+  )
+/** Quien lleva el aspecto propio de un paisaje lo cambia al viajar. Los elegidos a mano se conservan. */
+function acclimatize(agents: Agent[], from: number | [number, number][], to: number) {
+  const known = typeof from === 'number' ? natives[from] : from
+  return agents.map((a, i) => {
+    const look = known[i]
+    return look && a.avatar === 'animal/' + look[0] && a.accessory === look[1] ? { ...a, ...nativeLook(to, i) } : a
+  })
+}
+export const changeSky = (d: Design, sky: number): Design => ({
+  ...d,
+  sky,
+  agents: acclimatize(d.agents, d.sky, sky),
+})
+/** Viste a todo el equipo con habitantes del paisaje actual, conservando nombres y tareas. */
+export const dressForWorld = (d: Design): Design => ({
+  ...d,
+  agents: d.agents.map((a, i) => ({ ...a, ...nativeLook(d.sky, i), tone: i < 10 ? 0 : 60 })),
+})
+/** Pone al día una sala guardada antes de que cada mundo tuviera sus habitantes. */
+export const welcomeNatives = (d: Design): Design => ({ ...d, agents: acclimatize(d.agents, formerCrew, d.sky) })
 // La estación mezcla mobiliario de las dos oficinas originales y la placa conserva el suyo.
 const layoutsMixed = layouts.claude
   .filter(
@@ -390,15 +446,15 @@ const station = [
   deco('plant', 60, 39, 2),
 ]
 const originalSeats = ['spot-13', 'spot-4', 'spot-1', 'spot-6', 'spot-16', 'deck-11']
-function originalCrew(pieces: Piece[]): Agent[] {
-  return crew.map((a, i) => {
+function originalCrew(pieces: Piece[], world: number): Agent[] {
+  return crew(world).map((a, i) => {
     const seat = seats.find((s) => s.id === originalSeats[i])!
     const z = (pieces.find((p) => p.id === seat.desk)?.z ?? 46) - 0.5
     return { ...a, x: seat.x, y: seat.y, z, desk: seat.desk, face: seat.face }
   })
 }
-function themedCrew(pieces: Piece[]): Agent[] {
-  return crew.map((a, i) => {
+function themedCrew(pieces: Piece[], world: number): Agent[] {
+  return crew(world).map((a, i) => {
     const agent = { ...a, x: 50, y: 60, z: 50, face: 'front-left' as Facing }
     return i < 5
       ? atDesk(agent, pieces.find((p) => p.id === 'desk-' + (i + 1)))
@@ -419,11 +475,14 @@ export const templates: Design[] = worldInfo.map(([name], world) => {
     animate: true,
     rest: 0,
     pieces,
-    agents: own ? themedCrew(pieces) : originalCrew(pieces),
+    agents: own ? themedCrew(pieces, world) : originalCrew(pieces, world),
   }
 })
-/** Lleva un equipo a una plantilla: conserva los perfiles y reparte los puestos. */
-export function withTeam(template: Design, current: Design): Design {
+/** Lleva un equipo a un mundo: reparte los puestos y adapta a quien no se haya personalizado. */
+export const withTeam = (template: Design, current: Design): Design =>
+  seatTeam(template, { ...current, agents: acclimatize(current.agents, current.sky, template.sky) })
+/** Reparte los puestos de una plantilla sin cambiar a nadie de aspecto. */
+export function seatTeam(template: Design, current: Design): Design {
   let next: Design = {
     ...template,
     animate: current.animate,
@@ -452,7 +511,7 @@ export function isOriginalLayout(d: Design) {
 export function changeBase(d: Design, base: number): Design {
   if (base === d.base) return d
   if (isOriginalLayout(d)) {
-    const { pieces, agents } = withTeam(templates[base], d)
+    const { pieces, agents } = seatTeam(templates[base], d)
     return { ...d, base, pieces, agents }
   }
   return { ...d, base, pieces: d.pieces.map((p) => redress(p, base)) }
@@ -731,7 +790,7 @@ export function parseExport(text: string) {
       pieces: [],
       agents: old.agents.map((a: Agent) => ({ ...a, x: 50, y: 50, z: 50 })),
     })
-    const { pieces, agents } = withTeam(templates[base], clean)
+    const { pieces, agents } = seatTeam(templates[base], clean)
     return { ...clean, pieces, agents }
   }
   requireValid(file?.orbita === 3)

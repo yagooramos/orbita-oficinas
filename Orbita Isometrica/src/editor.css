@@ -407,3 +407,7 @@
   padding-inline: 6px;
   gap: 6px;
 }
+.editor .ed-dress {
+  width: 100%;
+  margin: 10px 0 2px;
+}

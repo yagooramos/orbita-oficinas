@@ -75,6 +75,22 @@ try {
   assert.equal(await phone.locator('.scene .piece').count(), before + 1)
   await phone.close()
   console.log('Touch and clock OK')
+  // Una sala guardada con la versión anterior se recupera con habitantes de su paisaje.
+  const { templates } = await import('../src/model.ts')
+  const old = structuredClone(templates[1])
+  old.name = 'Mi arrecife'
+  ;[[6, 3], [3, 0], [20, 0], [30, 0], [16, 0], [0, 0]].forEach(([sprite, accessory], i) =>
+    Object.assign(old.agents[i], { avatar: 'animal/' + sprite, accessory }),
+  )
+  const back = await browser.newPage()
+  await back.addInitScript((v) => localStorage.setItem('orbita.iso.v3.office', v), JSON.stringify(old))
+  await back.goto(pathToFileURL(resolve('Órbita Isométrica.html')).href)
+  await back.getByRole('button', { name: 'Iluminación de noche' }).click()
+  const stored = await back.evaluate(() => JSON.parse(localStorage.getItem('orbita.iso.v4.office')))
+  assert.equal(stored.name, 'Mi arrecife')
+  assert.deepEqual(stored.agents.map((a) => a.avatar), templates[1].agents.map((a) => a.avatar))
+  assert.equal(await back.locator('.sea .actor').count(), 6)
+  await back.close()
   assert.deepEqual(errors, [])
   assert.deepEqual(network, [])
 } finally {

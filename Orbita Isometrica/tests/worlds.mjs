@@ -58,6 +58,15 @@ try {
           })
         })
         const stage = box(document.querySelector('.stage'))
+        // El terreno cubre todo el ancho visible y va por detrás de la sala, con la orilla por delante.
+        const scene = box(document.querySelector('.scene'))
+        const [ground, front] = document.querySelectorAll('.scene .ground')
+        const g = box(ground)
+        if (g.left > scene.left || g.right < scene.right || g.bottom < scene.bottom) problems.push(['terreno', g.x, g.y])
+        const level = (el) => Number(getComputedStyle(el).zIndex) || 0
+        const hall = document.querySelector('.scene .hall')
+        if (level(ground) >= level(hall) || (front && level(front) <= level(hall))) problems.push(['capas'])
+        if (!getComputedStyle(hall).filter.includes('luz-')) problems.push(['luz'])
         for (const f of faces)
           if (f.left < stage.left || f.right > stage.right || f.top < stage.top || f.bottom > stage.bottom) problems.push(['fuera', f.x, f.y])
         return problems

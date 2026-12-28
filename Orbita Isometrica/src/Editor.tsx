@@ -7,6 +7,7 @@ import {
   CloudSun,
   Copy,
   FlipHorizontal2,
+  Sparkles,
   Layers,
   Moon,
   Orbit,
@@ -40,7 +41,11 @@ import {
   rotate,
   templates,
   uid,
-  withTeam,
+  seatTeam,
+  changeSky,
+  dressForWorld,
+  natives,
+  nativeLook,
   worldInfo,
   type Agent,
   type Design,
@@ -178,8 +183,7 @@ function Space({ design, save, notify }: PanelProps) {
   function choose(sky: number) {
     request.current++
     save({
-      ...design,
-      sky,
+      ...changeSky(design, sky),
       name: design.name === worldInfo[design.sky][0] ? worldInfo[sky][0] : design.name,
       photo: undefined,
     })
@@ -429,7 +433,7 @@ function Pieces({ design, save, selected, pick, notify }: PanelProps) {
           <button
             className="link native-base"
             onClick={() => {
-              const { pieces, agents } = withTeam(templates[design.base], design)
+              const { pieces, agents } = seatTeam(templates[design.base], design)
               save({ ...design, pieces, agents })
               pick('')
             }}
@@ -543,9 +547,12 @@ function Motion({ design: d, save }: PanelProps) {
 function Profiles({ design, save, selected, pick }: PanelProps) {
   const team = design.agents
   const a = team.find((ag) => ag.id === selected) || team[0]
-  const [group, setGroup] = useState(avatars[a.avatar].group)
+  // El grupo -1 reúne a los habitantes del paisaje actual.
+  const local = natives[design.sky].map(([sprite]) => 'animal/' + sprite)
+  const home = (avatar: string) => (local.includes(avatar) ? -1 : avatars[avatar].group)
+  const [group, setGroup] = useState(home(a.avatar))
   useEffect(() => {
-    setGroup(avatars[a.avatar].group)
+    setGroup(home(a.avatar))
     if (a.id !== selected) pick(a.id)
   }, [selected, a.id, a.avatar])
   const edit = (change: Partial<Agent>) =>
@@ -573,8 +580,7 @@ function Profiles({ design, save, selected, pick }: PanelProps) {
     const next = {
       ...a,
       id,
-      avatar: 'animal/' + ((team.length * 3 + 1) % 40),
-      accessory: 0,
+      ...nativeLook(design.sky, team.length),
       tone: 0,
       name: nick || 'Agente ' + (team.length + 1),
       role: 'Asistente',
@@ -621,7 +627,14 @@ function Profiles({ design, save, selected, pick }: PanelProps) {
             Girar
           </button>
         </div>
+        <button className="secondary ed-dress" onClick={() => save(dressForWorld(design))}>
+          <Sparkles size={16} />
+          Adaptar el equipo a este mundo
+        </button>
         <div className="group-filters">
+          <button aria-pressed={group === -1} onClick={() => setGroup(-1)}>
+            De este mundo
+          </button>
           {categories.map((v, i) => (
             <button key={i} aria-pressed={group === i} onClick={() => setGroup(i)}>
               {v}
@@ -630,7 +643,7 @@ function Profiles({ design, save, selected, pick }: PanelProps) {
         </div>
         <div className="ed-faces world-faces">
           {Object.entries(avatars)
-            .filter(([, v]) => v.group === group)
+            .filter(([k, v]) => (group < 0 ? local.includes(k) : v.group === group))
             .map(([k, v]) => (
               <button
                 key={k}

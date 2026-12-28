@@ -55,7 +55,7 @@ const html = read('index.html')
     () =>
       '<script>const ORBITA_ASSETS=' +
       JSON.stringify(Object.fromEntries(assets)) +
-      ';for(const file in ORBITA_ASSETS){if(!/^(pixel|iso)\\//.test(file))continue;const data=atob(ORBITA_ASSETS[file].split(",")[1]);const view=new Uint8Array(data.length);for(let i=0;i<view.length;i++)view[i]=data.charCodeAt(i);ORBITA_ASSETS[file]=URL.createObjectURL(new Blob([view],{type:"image/png"}))}\n' +
+      ';for(const file in ORBITA_ASSETS){if(!/^(pixel|iso)\\//.test(file))continue;const data=atob(ORBITA_ASSETS[file].split(",")[1]);const view=new Uint8Array(data.length);for(let i=0;i<view.length;i++)view[i]=data.charCodeAt(i);ORBITA_ASSETS[file]=URL.createObjectURL(new Blob([view],{type:"image/"+(file.endsWith("webp")?"webp":"png")}))}\n' +
       script.replace(/<\/script/gi, '<\\/script') +
       '</script>',
   )

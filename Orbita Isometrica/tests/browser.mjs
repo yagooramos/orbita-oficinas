@@ -17,7 +17,7 @@ page.on('request', (req) => {
 const $ = (sel) => page.locator(sel)
 const click = (name) => page.getByRole('button', { name, exact: true }).click()
 const esc = () => page.keyboard.press('Escape')
-const getDesign = () => page.evaluate(() => JSON.parse(localStorage.getItem('orbita.iso.v3.office')))
+const getDesign = () => page.evaluate(() => JSON.parse(localStorage.getItem('orbita.iso.v4.office')))
 const snap = async (name) => page.screenshot({ path: 'qa/' + name + '.png', fullPage: true })
 async function audit(view) {
   await page.evaluate(async () => document.fonts.ready)
@@ -184,13 +184,21 @@ try {
   await click('Anterior')
   await click('Usar mundo')
   assert.equal((await getDesign()).sky, 2)
-  // Cambian los puestos de la sala nueva, no los perfiles.
-  const profiles = (list) => list.map((a) => [a.id, a.name, a.role, a.avatar, a.accessory, a.tone, a.provider])
-  assert.deepEqual(profiles((await getDesign()).agents), profiles(d.agents))
+  // Cambian los puestos y los habitantes, no los perfiles. Marina se eligió a mano y sigue igual.
+  const profiles = (list) => list.map((a) => [a.id, a.name, a.role, a.tone, a.provider])
+  const arrived = (await getDesign()).agents
+  assert.deepEqual(profiles(arrived), profiles(d.agents))
+  assert.deepEqual([arrived[0].avatar, arrived[0].accessory], [d.agents[0].avatar, d.agents[0].accessory])
+  assert.notDeepEqual(arrived[3].avatar, d.agents[3].avatar)
   await click('Deshacer')
   assert.deepEqual(await getDesign(), d)
   await click('Personalizar')
   await click('Agentes')
+  await click('De este mundo')
+  assert.equal(await $('.world-faces button').count(), 10)
+  await click('Adaptar el equipo a este mundo')
+  assert.notEqual(await $('.scene .actor img').first().getAttribute('src'), null)
+  await click('Deshacer')
   for (let i = 0; i < 10; i++) await click('Añadir perfil')
   assert.equal(await $('.scene .actor').count(), 16)
   assert.ok(await page.getByRole('button', { name: 'Añadir perfil' }).isDisabled())
