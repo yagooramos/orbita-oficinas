@@ -8,7 +8,7 @@ Oficinas isométricas en pixel art para ver trabajar a un equipo de agentes de I
 
 **[Órbita Isométrica](./Orbita%20Isometrica/)** reúne todo lo anterior: 20 mundos, 74 personajes y muebles que puedes mover y girar. Descarga el repositorio y abre `Orbita Isometrica/Órbita Isométrica.html` con doble clic.
 
-![Los 20 mundos](./Orbita%20Isometrica/vistas/mundos.png)
+![Las 20 salas con su equipo](./Orbita%20Isometrica/vistas/salas.png)
 
 ## Etapas
 
@@ -20,7 +20,7 @@ Oficinas isométricas en pixel art para ver trabajar a un equipo de agentes de I
 | 4 | [Orbita Mundos](./Orbita%20Mundos/) | 20 fondos, bases nuevas y 40 personajes |
 | 5 | [Orbita Isometrica](./Orbita%20Isometrica/) | Los mundos y personajes nuevos en el formato isométrico |
 
-El [historial de cambios](../../commits/main) tiene un commit por etapa. Las decisiones de la última están en [docs](./docs/superpowers/specs/2026-12-28-orbita-isometrica-design.md).
+El [historial de cambios](../../commits/main) tiene un commit por etapa. Las decisiones de la última están en [el formato isométrico](./docs/superpowers/specs/2026-12-28-orbita-isometrica-design.md) y [la integración con el paisaje](./docs/superpowers/specs/2026-12-28-integracion-paisaje-design.md).
 
 ## Privacidad
 
